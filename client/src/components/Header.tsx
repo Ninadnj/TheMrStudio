@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import LanguageToggle from "@/components/LanguageToggle";
 import ThemeSwitch from "@/components/ThemeSwitch";
-import Wordmark from "@/components/Wordmark";
 import { hapticTap } from "@/lib/haptics";
 import { useLang } from "@/lib/i18n";
 import { scrollBehavior } from "@/lib/motion";
@@ -13,8 +12,8 @@ export default function Header() {
 
   const navItems = [
     { id: "services", label: t("სერვისები", "Services") },
-    { id: "prices", label: t("ფასები", "Prices") },
     { id: "gallery", label: t("გალერეა", "Gallery") },
+    { id: "prices", label: t("ფასები", "Prices") },
     { id: "contact", label: t("კონტაქტი", "Contact") },
   ];
 
@@ -33,7 +32,19 @@ export default function Header() {
 
   return (
     <header className="site-header" data-scrolled={isScrolled}>
-      <div className="shell site-header-row">
+      <div className="site-header-row">
+        <div className="site-header-lead">
+          {/* Phones: what the studio is, as its logo says it. Desktop: the way around the page. */}
+          <span className="label label-latin site-header-kind">Nail &amp; Laser</span>
+          <nav className="site-nav label" aria-label={t("მთავარი ნავიგაცია", "Main navigation")}>
+            {navItems.map((item) => (
+              <a key={item.id} href={`#${item.id}`} onClick={(e) => scrollToSection(e, item.id)}>
+                {item.label}
+              </a>
+            ))}
+          </nav>
+        </div>
+
         {/* biome-ignore lint/a11y/useValidAnchor: a real in-page link (works without JS); the handler only smooths the scroll */}
         <a
           href="#home"
@@ -42,19 +53,12 @@ export default function Header() {
             hapticTap();
             window.scrollTo({ top: 0, behavior: scrollBehavior() });
           }}
-          className="text-[17px] lg:text-[19px]"
+          className="label label-latin site-header-name"
+          aria-label="THE MR Studio"
           data-testid="button-logo"
         >
-          <Wordmark />
+          THE MR
         </a>
-
-        <nav className="site-nav" aria-label={t("მთავარი ნავიგაცია", "Main navigation")}>
-          {navItems.map((item) => (
-            <a key={item.id} href={`#${item.id}`} onClick={(e) => scrollToSection(e, item.id)}>
-              {item.label}
-            </a>
-          ))}
-        </nav>
 
         <div className="site-tools">
           <LanguageToggle />
@@ -65,7 +69,7 @@ export default function Header() {
               hapticTap();
               requestBooking();
             }}
-            className="btn-quiet header-book"
+            className="label header-book"
             data-testid="header-book"
           >
             {t("დაჯავშნა", "Book")}

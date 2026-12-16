@@ -33,8 +33,10 @@ deployed until Nina runs `/deploy-mr-studio`.
   (approved by Nina 2026-12-16), branch `design/bold-editorial`, six milestones:
   1. Tokens, fonts, guidelines: **done** (palette from the hero illustration, Bodoni Moda +
      Noto Serif Georgian, square corners; admin checked in light and dark).
-  2. Hero, header row, offer line: next.
-  3. Booking list under the hero + restyled booking sheet.
+  2. Hero, header row, offer line: **done** (cut-out figure between the letters; uploaded
+     photo/video in a frame; offer percentage set large; checked 375/1024/1280, KA/EN, light/dark).
+     Not checked: a real video file in the hero frame, and reduced motion in a browser.
+  3. Booking list under the hero + restyled booking sheet: next.
   4. Services blocks + marquee.
   5. Gallery + price list.
   6. Contact/footer, bottom bar, old CSS removal, `make check`.

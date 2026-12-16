@@ -17,6 +17,8 @@ export default defineConfig({
       // Ratchet: modules listed here must stay at or above the thresholds. Add each module
       // you write tests for; never remove one to make the gate pass.
       include: [
+        "client/src/lib/heroLayout.ts",
+        "client/src/lib/offerPercent.ts",
         "client/src/lib/sanitizeText.ts",
         "client/src/lib/serviceMenu.ts",
         "client/src/lib/studio.ts",

@@ -46,14 +46,13 @@
     content="ფრჩხილები, ლაზერი და ესთეტიკა თბილისში. Nails, laser and aesthetics in Tbilisi." />
   <meta name="twitter:image" content="https://themrstudio.net/og-image.png" />
 
-  <!-- LCP: the default hero art (admin-uploaded hero images replace it) -->
-  <link rel="preload" as="image" href="/images/hero-1024.webp" type="image/webp"
-    imagesrcset="/images/hero-512.webp 512w, /images/hero-768.webp 768w, /images/hero-1024.webp 1024w"
-    imagesizes="(min-width: 1024px) 46vw, 90vw" fetchpriority="high" />
+  <!-- LCP: the studio's cut-out figure (admin-uploaded hero media replaces it) -->
+  <link rel="preload" as="image" href="/images/hero-figure.webp" type="image/webp" fetchpriority="high" />
 
-  <!-- Self-hosted fonts: preload only the two first-paint files (Georgian text + the hero wordmark) -->
+  <!-- Self-hosted fonts: preload only the first-paint files (Georgian text, labels, the hero letters) -->
   <link rel="preload" href="/fonts/noto-sans-georgian-georgian.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/bodoni-moda-latin.woff2" as="font" type="font/woff2" crossorigin />
 
   <!-- Favicon — MR monogram, matches the wordmark -->
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />

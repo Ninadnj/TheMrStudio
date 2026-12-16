@@ -20,6 +20,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Georgian (self-hosted; Instrument Serif removed), and the public site has square corners.
   New tests keep every text pairing at AA contrast, the admin's colour mirrors in step, every
   font file present, and Georgian upright.
+- Bold editorial redesign, step 2 of 6: the hero is the studio's name in giant letters with
+  the illustrated figure standing between them on one hairline ("M | R" on phones, "THE | MR
+  Studio" from 640px); an owner-uploaded photo or video stands there in a square frame. The
+  header is one row of labels. The offer moved under the hero and sets its percentage large.
 - Home page design (mockup D, chosen by Nina): editorial hero with the name stacked large
   beside the illustration (sharp at its own size); desktop services as three tall photo
   panels with starting prices computed from the price menu.

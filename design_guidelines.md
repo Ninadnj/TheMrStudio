@@ -87,8 +87,8 @@ Rules
   `font-synthesis-style: none` on `html` stops the browser faking one. Where Latin uses an
   italic accent, Georgian stays upright. `tests/unit/fonts.test.ts` guards this, that every
   font file exists and is used, and that nothing loads from a font CDN.
-- Preload exactly two files: Noto Sans Georgian (body, primary language) and Bodoni Moda
-  latin (the hero letters). Everything else uses `font-display: swap`.
+- Preload exactly three files: Noto Sans Georgian (body, primary language), Geist latin
+  (labels) and Bodoni Moda latin (the hero letters). Everything else uses `font-display: swap`.
 
 ### Scale (fluid, `clamp()`)
 
@@ -169,17 +169,27 @@ handle are round: `--radius-dot: 999px`. The admin keeps shadcn's own `--radius`
 > already apply everywhere.
 
 ### Header
-Wordmark left, section links centre (desktop), language + theme toggles right.
-Transparent over the hero, solid ivory with a hairline after 24px of scroll.
+One sticky row of labels on the page ground; an ink hairline appears after 24px of scroll.
+- Phones: "Nail & Laser" (as the studio's logo says it) · **THE MR** · KA / EN · theme.
+- Desktop (≥1024px): section links · **THE MR** centred · KA / EN · theme · Book (hairline box).
+- "THE MR" is tracked 0.5em and scrolls to the top.
 
-### Hero (editorial)
-The studio's name is the headline, set large; the hero art sits beside it in its own frame.
-- Desktop: 12 columns. Left half: address eyebrow, the wordmark stacked THE / MR / Studio
-  (MR ≈ 168px at 1440), then Book + View prices. Right half: the hero art in a 4:5 frame,
-  near its real size so a 1024px illustration stays sharp.
-- Phones/tablets: address, the wordmark on one line, the art in a rounded frame
-  (`--radius-m`), then the actions. No text over the image.
-- The art is the default illustration until the owner uploads a hero (Admin → მთავარი ფოტო).
+### Hero
+The studio's name is the picture: giant Bodoni Moda letters with the studio's illustrated
+figure standing between them, letters and figure ending on one ink hairline.
+- Phones: "M | figure | R" edge to edge (letters 51vw). From 640px: "THE | figure | MR
+  *Studio*" on one line (letters 17.6vw, up to 254px).
+- All geometry is in `em` of the letter size, so the composition scales as one piece. A
+  word box 0.79em tall with line-height 0.855em puts the baseline on the box's bottom edge.
+- The figure is `client/public/images/hero-figure.webp`, the illustration cut out of its
+  ground. In dark mode it keeps a cream hairline outline, because its jacket is the page's black.
+- When the owner uploads a hero (Admin → მთავარი ფოტო) the photo or video keeps its edges:
+  it stands between the letters in a square-cornered 3:5 frame, and the letters step back so
+  none is covered (`lib/heroLayout.ts`).
+- Under the hairline: the address (phones), plus the three services and the phone number
+  (desktop), all as labels. Then Book and View prices.
+- On load the letters and the figure rise from behind the hairline and the hairline draws;
+  on scroll the figure sinks back behind it.
 
 ### Mobile bottom tab bar
 The only floating element on phones: Home · Services · Gallery · **Book** · Contact.
@@ -233,8 +243,10 @@ Big quiet sign-off: address, hours, phone, WhatsApp, Instagram, small map.
 Large wordmark at the bottom edge. Contact details come from the admin
 (პარამეტრები → სტუდიის ინფორმაცია); the map iframe mounts only when scrolled near.
 
-### Offer banner
-Inline at the very top, only when an offer is active. A gold dot, one line, dismissible.
+### Offer line
+Between two ink hairlines directly under the hero, only when an offer is active: the
+owner's message as a label, and, when the message holds a percentage, that number set large
+in the display face (`lib/offerPercent.ts`). Dismissible. Never a floating pill.
 
 ### Install prompt
 Only after a completed booking, inside the confirmation. Never on a first visit —

@@ -12,10 +12,10 @@ import SpecialOfferBanner from "@/components/SpecialOfferBanner";
 export default function Home() {
   return (
     <div id="home" className="min-h-screen overflow-x-clip md:pb-0 pb-tabbar">
-      <SpecialOfferBanner />
       <Header />
       <main>
         <Hero />
+        <SpecialOfferBanner />
         <Services />
         <Gallery />
         <PriceList />

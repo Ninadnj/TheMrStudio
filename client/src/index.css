@@ -490,7 +490,33 @@
     font-size: 1.12em;
   }
 
-  /* Site header — sticky, translucent ivory, hairline once scrolled */
+  /* Label: the tiny spaced caps line used for every small heading, nav item and caption */
+  .label {
+    font-family: var(--font-label);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+  html[lang="ka"] .label {
+    font-size: 0.6875rem;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+  }
+  /* A label that is always Latin (the brand name, a phone number) keeps the Latin setting */
+  html[lang="ka"] .label.label-latin {
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+  }
+
+  /* Full-bleed row with the page gutter (the editorial sections run edge to edge) */
+  .edge {
+    padding-inline: var(--gutter);
+  }
+
+  /* Site header — one row of labels: what the studio is, its name, the way around */
   .site-header {
     position: sticky;
     top: 0;
@@ -502,21 +528,30 @@
     transition: border-color var(--dur-ui) var(--ease);
   }
   .site-header[data-scrolled="true"] {
-    border-bottom-color: var(--theme-line);
+    border-bottom-color: var(--theme-text);
   }
   .site-header-row {
-    display: flex;
+    display: grid;
+    /* The name stays centred while both sides fit; a long side only nudges it */
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
     align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem;
-    height: 64px;
+    gap: 0.75rem;
+    min-height: 52px;
+    padding-inline: var(--gutter);
+    animation: heroRise 600ms var(--ease) both;
   }
   @media (min-width: 1024px) {
     .site-header-row {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      height: 76px;
+      min-height: 60px;
     }
+  }
+  .site-header-name {
+    padding: 0.75rem 0 0.75rem 0.5em;
+    letter-spacing: 0.5em;
+    white-space: nowrap;
+  }
+  html[lang="ka"] .site-header-name.label-latin {
+    letter-spacing: 0.5em;
   }
   .site-nav {
     display: none;
@@ -525,30 +560,28 @@
     .site-nav {
       display: flex;
       align-items: center;
-      gap: 2.25rem;
+      gap: 1.625rem;
+    }
+    .site-header-kind {
+      display: none;
     }
   }
   .site-nav a {
     position: relative;
     padding-block: 0.5rem;
-    font-size: 0.875rem;
-    color: var(--theme-muted1);
-    transition: color var(--dur-ui) var(--ease);
+    white-space: nowrap;
   }
   .site-nav a::after {
     content: "";
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 0.2rem;
+    bottom: 0.25rem;
     height: 1px;
     background: currentColor;
     transform: scaleX(0);
     transform-origin: left;
     transition: transform var(--dur-reveal) var(--ease);
-  }
-  .site-nav a:hover {
-    color: var(--theme-text);
   }
   .site-nav a:hover::after {
     transform: scaleX(1);
@@ -557,36 +590,70 @@
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 0.75rem;
+    gap: 0.5rem;
+  }
+  @media (min-width: 1024px) {
+    .site-tools {
+      gap: 1.25rem;
+    }
+  }
+  .header-book {
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    .header-book {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.25rem;
+      padding: 0 1rem;
+      border: 1px solid var(--theme-text);
+      white-space: nowrap;
+      transition:
+        background-color var(--dur-ui) var(--ease),
+        color var(--dur-ui) var(--ease);
+    }
+    .header-book:hover {
+      background: var(--theme-text);
+      color: var(--theme-bg);
+    }
+  }
+  .theme-switch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    color: var(--theme-text);
   }
 
-  /* Language switch: two quiet words, the active one underlined */
+  /* Language switch: KA / EN, the active one underlined */
   .lang-toggle {
     display: inline-flex;
     align-items: center;
-    gap: 0.15rem;
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.14em;
+    font-family: var(--font-text);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
   }
   .lang-toggle button {
-    min-width: 2.25rem;
+    min-width: 2rem;
     min-height: 2.25rem;
-    padding: 0 0.3rem;
+    padding: 0 0.2rem 0 0.4rem;
     color: var(--theme-muted1);
+    letter-spacing: inherit;
+    text-transform: inherit;
     transition: color var(--dur-ui) var(--ease);
   }
   .lang-toggle button[aria-pressed="true"] {
     color: var(--theme-text);
     text-decoration: underline;
     text-decoration-thickness: 1px;
-    text-underline-offset: 0.45em;
+    text-underline-offset: 0.5em;
   }
-  .lang-toggle span {
-    width: 1px;
-    height: 0.85rem;
-    background: var(--theme-line);
+  .lang-toggle span::before {
+    content: "/";
+    color: var(--theme-muted1);
   }
 
   /* iOS grouped-list container: stacked rows with shared dividers */
@@ -1858,117 +1925,192 @@
     font-size: var(--text-small);
   }
 
-  /* ---------- Hero (editorial: the name set large, the illustration beside it) ---------- */
+  /* ---------- Hero: giant letters, the studio's figure standing between them, one hairline ----------
+     All geometry is in em of the letter size, so the composition scales as one piece.
+     Bodoni Moda: cap height 0.75em. A word box 0.79em tall with line-height 0.855em puts the
+     baseline exactly on the box's bottom edge, so letters and figure stand on the same line. */
   .hero {
-    padding-block: clamp(1.5rem, 1rem + 2vw, 3rem) clamp(3rem, 2rem + 4vw, 6rem);
+    position: relative;
+    overflow: clip;
   }
-  /* Phones: name, then the framed illustration, then the actions */
-  .hero-grid {
-    display: grid;
-    grid-template-areas: "head" "media" "body";
-    row-gap: 1.25rem;
+  .hero-top {
+    position: relative;
+    overflow: clip;
   }
-  .hero-head {
-    grid-area: head;
-    display: grid;
-    gap: 0.75rem;
+  /* Phones: "M | figure | R", edge to edge */
+  .hero-stage {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    width: 1.95em;
+    height: 2.26em;
+    margin: 0 auto;
+    font-family: var(--font-display);
+    font-size: min(51.28vw, 236px);
+    font-weight: 400;
+    font-optical-sizing: auto;
+    line-height: 0.855;
+    letter-spacing: 0;
+    white-space: nowrap;
+    color: var(--theme-text);
   }
-  .hero-media {
-    grid-area: media;
+  .hero-word {
+    display: block;
+    flex: none;
+    overflow: hidden;
+    height: 0.79em;
+    line-height: 0.855em;
   }
-  .hero-body {
-    grid-area: body;
-    display: grid;
-    gap: 1.5rem;
+  .hero-word > span {
+    display: inline-block;
+    animation: heroUp 1200ms var(--ease) both;
   }
-  /* Desktop: 12 columns — name and actions on the left half, the illustration on the right */
-  @media (min-width: 1024px) {
-    .hero-grid {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      grid-template-rows: 1fr auto;
-      grid-template-areas: none;
-      column-gap: 1.5rem;
-      row-gap: 2rem;
-      align-items: end;
-      padding-top: clamp(2rem, 4vw, 4rem);
-    }
-    .hero-head {
-      grid-area: 1 / 1 / 2 / 7;
-      gap: 2rem;
-    }
-    .hero-body {
-      grid-area: 2 / 1 / 3 / 7;
-      padding-bottom: 0.5rem;
-    }
-    .hero-media {
-      grid-area: 1 / 7 / 3 / 13;
-    }
-  }
-
-  .header-book {
+  .hero-word-the,
+  .hero-word-studio {
     display: none;
   }
-  @media (min-width: 1024px) {
-    .header-book {
-      display: inline-flex;
-    }
+  .hero-word-m {
+    order: -1;
+    margin-left: -0.045em;
+  }
+  .hero-word-m > span {
+    animation-delay: 150ms;
+  }
+  .hero-word-r > span {
+    animation-delay: 280ms;
+  }
+  .hero-figure {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: 1.11em;
+    height: 2.2em;
+    margin: 0 -0.25em 0 -0.39em;
+  }
+  .hero-figure-sink {
+    height: 100%;
+  }
+  .hero-figure-el {
+    display: block;
+    width: 100%;
+    height: 100%;
+    animation: heroUp 1500ms var(--ease) both;
+  }
+  .hero-rule {
+    position: absolute;
+    z-index: 2;
+    inset: auto 0 0;
+    height: 1px;
+    background: var(--theme-text);
+    transform-origin: left;
+    animation: heroRule 1100ms var(--ease) 300ms both;
+  }
+  /* Night: the jacket is the page's own black, so a cream hairline keeps the figure's outline */
+  .dark .hero[data-layout="cutout"] .hero-figure-el {
+    filter: drop-shadow(0 0 0.5px color-mix(in srgb, var(--theme-text) 70%, transparent));
   }
 
-  /* The name is the headline. Phones: one line across the width. Desktop: stacked THE / MR / Studio. */
-  .hero-title {
-    margin: 0;
-    font-size: min(15vw, 4.5rem);
-    font-weight: 400;
-    line-height: 0.95;
+  /* An owner-uploaded photo or video keeps its edges: a square-cornered frame between the letters */
+  .hero:not([data-layout="cutout"]) .hero-stage {
+    justify-content: center;
+    gap: 0.07em;
+    width: auto;
+    height: auto;
+    padding-top: 0.12em;
+    font-size: min(34vw, 170px);
   }
-  .hero-title .wordmark {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    column-gap: 0.18em;
-    white-space: normal;
-  }
-  .hero-title .wordmark-the {
-    font-size: 0.44em;
-  }
-  .hero-title .wordmark-studio {
-    font-size: 1.09em;
+  .hero:not([data-layout="cutout"]) .hero-word-m {
     margin-left: 0;
   }
-  @media (min-width: 1024px) {
-    .hero-title {
-      font-size: min(11.5vw, 10.5rem);
-    }
-    .hero-title .wordmark {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-    .hero-title .wordmark-the {
-      font-size: 0.43em;
-      letter-spacing: 0.04em;
-    }
-    .hero-title .wordmark-studio {
-      font-size: 1.05em;
-    }
+  .hero:not([data-layout="cutout"]) .hero-figure {
+    width: 1em;
+    height: auto;
+    aspect-ratio: 3 / 5;
+    margin: 0;
+    overflow: clip;
+    background: var(--theme-surface-muted);
   }
-  .hero-line {
-    display: block;
-    overflow: hidden;
-    padding-bottom: 0.06em;
+  .hero:not([data-layout="cutout"]) .hero-figure-el {
+    object-fit: cover;
+    object-position: center 30%;
+    animation-name: heroOpen;
   }
-  .hero-line > span {
-    display: inline-block;
-    animation: heroLine 760ms var(--ease) both;
+  /* Night: a light photo would glare as a bright block on the ink page; dim and warm it a little */
+  .dark .hero:not([data-layout="cutout"]) .hero-figure-el {
+    filter: brightness(0.8) sepia(0.12) saturate(0.92);
   }
-  @keyframes heroLine {
-    from {
-      transform: translateY(105%);
+
+  /* From 640px: "THE | figure | MR Studio" on one line */
+  @media (min-width: 640px) {
+    .hero-stage {
+      justify-content: center;
+      width: auto;
+      height: auto;
+      padding-top: clamp(10px, 1.2vw, 18px);
+      font-size: clamp(64px, 17.6vw, 254px);
+      letter-spacing: -0.02em;
     }
-    to {
-      transform: translateY(0);
+    .hero-word-the,
+    .hero-word-studio {
+      display: block;
+    }
+    .hero-word-the > span {
+      animation-delay: 150ms;
+    }
+    .hero-word-m {
+      order: 0;
+      margin-left: 0;
+    }
+    .hero-word-m > span,
+    .hero-word-r > span {
+      animation-delay: 300ms;
+    }
+    .hero-word-studio {
+      margin-left: 0.5em;
+      padding-right: 0.1em;
+      font-size: 0.3em;
+      font-style: italic;
+      letter-spacing: 0;
+    }
+    .hero-word-studio > span {
+      animation-delay: 450ms;
+    }
+    .hero-figure {
+      width: auto;
+      height: 2.3em;
+      aspect-ratio: 501 / 994;
+      margin: 0 -0.19em 0 -0.33em;
+    }
+    .hero:not([data-layout="cutout"]) .hero-stage {
+      gap: 0;
+      padding-top: clamp(10px, 1.2vw, 18px);
+      font-size: clamp(56px, 15vw, 216px);
+    }
+    .hero:not([data-layout="cutout"]) .hero-figure {
+      width: auto;
+      height: 2.3em;
+      margin: 0 0.04em;
     }
   }
 
+  @keyframes heroUp {
+    from {
+      translate: 0 104%;
+    }
+  }
+  @keyframes heroRule {
+    from {
+      scale: 0 1;
+    }
+  }
+  @keyframes heroOpen {
+    from {
+      clip-path: inset(100% 0 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
   .hero-rise {
     animation: heroRise 640ms var(--ease) both;
   }
@@ -1983,63 +2125,58 @@
     }
   }
 
+  /* Under the hairline: where the studio is, what it does, how to reach it */
+  .hero-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.75rem;
+    padding-block: 0.8125rem;
+  }
+  .hero-foot > * {
+    margin: 0;
+  }
+  .hero-address {
+    max-width: 72%;
+    text-align: right;
+    text-wrap: balance;
+  }
+  .hero-kinds,
+  .hero-phone {
+    display: none;
+  }
+  @media (min-width: 640px) {
+    .hero-foot {
+      padding-block: 1.625rem 1.125rem;
+    }
+    .hero-foot-name {
+      display: none;
+    }
+    .hero-address {
+      max-width: none;
+      text-align: left;
+    }
+    .hero-phone {
+      display: block;
+      letter-spacing: 0.2em;
+    }
+  }
+  @media (min-width: 1024px) {
+    .hero-kinds {
+      display: block;
+    }
+  }
   .hero-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 1rem 1.75rem;
+    padding-block: 0.5rem clamp(2.5rem, 2rem + 3vw, 4.5rem);
   }
   @media (max-width: 639px) {
     .hero-actions .pill-primary {
       width: 100%;
-    }
-  }
-
-  /* The illustration in its own frame, near its real size, so the artwork stays sharp */
-  .hero-media {
-    position: relative;
-    margin: 0;
-    overflow: hidden;
-    background: var(--theme-surface-muted);
-    aspect-ratio: 1 / 1;
-    max-height: 48svh;
-    width: 100%;
-    border-radius: var(--radius-m);
-    animation: heroUnveil 900ms var(--ease) both;
-  }
-  @media (min-width: 1024px) {
-    .hero-media {
-      aspect-ratio: 4 / 5;
-      max-height: min(82vh, 900px);
-      border-radius: var(--radius-xs);
-    }
-  }
-  @keyframes heroUnveil {
-    from {
-      clip-path: inset(0 0 100% 0);
-    }
-    to {
-      clip-path: inset(0 0 0 0);
-    }
-  }
-  .hero-media-el {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 30%;
-    animation: heroSettle 1600ms var(--ease) both;
-  }
-  /* Night: the default illustration (and any light photo) would glare as a bright block on
-     the espresso page. Dim and warm it slightly so it sits in the dark palette. */
-  .dark .hero-media-el {
-    filter: brightness(0.8) sepia(0.12) saturate(0.92);
-  }
-  @keyframes heroSettle {
-    from {
-      transform: scale(1.06);
-    }
-    to {
-      transform: scale(1);
     }
   }
 
@@ -2103,51 +2240,64 @@
     background: var(--theme-accent);
   }
 
-  /* Special offer strip — inline at the top, only when an offer is active */
-  .offer-strip {
-    border-bottom: 1px solid var(--theme-line);
-    background: var(--theme-surface);
+  /* Special offer line — between two hairlines under the hero, only when an offer is active.
+     The owner's message as a label; its percentage, if it has one, set large. */
+  .offer-line {
+    border-block: 1px solid var(--theme-text);
+    animation: heroRise 640ms var(--ease) 700ms both;
   }
-  .offer-strip-row {
+  .offer-line-row {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 0.6rem;
-    min-height: 40px;
+    gap: 0.75rem 1.25rem;
+    min-height: 3.5rem;
+    padding-block: 0.625rem;
   }
-  .offer-strip-text {
+  .offer-line-text {
+    flex: 1 1 0;
     min-width: 0;
-    overflow: hidden;
-    color: var(--theme-text);
-    font-size: 0.8125rem;
-    text-align: center;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    margin: 0;
+    font-family: var(--font-label);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    line-height: 1.5;
+    text-align: left;
+    text-transform: uppercase;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
   }
-  .offer-strip-link {
+  @media (min-width: 640px) {
+    .offer-line-text {
+      font-size: 0.8125rem;
+      letter-spacing: 0.14em;
+    }
+  }
+  .offer-line-link:hover {
     text-decoration: underline;
-    text-decoration-color: var(--theme-line);
-    text-underline-offset: 0.3em;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.35em;
   }
-  .offer-strip-close {
+  .offer-line-number {
+    flex: none;
+    font-family: var(--font-display);
+    font-size: clamp(3.625rem, 6.4vw, 5.75rem);
+    font-weight: 400;
+    line-height: 1;
+    font-variant-numeric: lining-nums;
+  }
+  .offer-line-number i {
+    font-size: 0.6em;
+    font-style: italic;
+  }
+  .offer-line-close {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
-    width: 2rem;
-    height: 2rem;
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-right: -0.625rem;
     color: var(--theme-muted1);
-  }
-
-  /* Special offer banner — a quiet gold dot instead of a megaphone */
-  .offer-glint {
-    flex-shrink: 0;
-    width: 0.5rem;
-    height: 0.5rem;
-    margin: 0 0.25rem 0 0.35rem;
-    border-radius: var(--radius-dot);
-    background: var(--theme-gold);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--theme-gold) 22%, transparent);
   }
 
   /* ---------- Shared section heading ---------- */
@@ -3055,28 +3205,16 @@
   transform: translateY(105%);
 }
 
-/* Hero: as you scroll away, the image drifts and slowly zooms (browsers with scroll timelines) */
+/* Hero: as you scroll away, the figure sinks back behind its hairline (browsers with scroll timelines) */
 @supports (animation-timeline: view()) {
-  /* The timeline is measured on the frame: the image's own clipping frame would
-     otherwise count as its scroller and the drift would never move */
-  .motion .hero-media {
-    view-timeline: --hero block;
+  .motion .hero-figure-sink {
+    animation: heroSink linear both;
+    animation-timeline: view();
+    animation-range: exit 0% exit 100%;
   }
-  .motion .hero-media-el {
-    animation:
-      heroSettle 1600ms var(--ease) both,
-      heroDrift linear forwards;
-    animation-timeline: auto, --hero;
-    animation-range:
-      normal,
-      exit 0% exit 100%;
-  }
-  @keyframes heroDrift {
-    from {
-      transform: scale(1) translateY(0);
-    }
+  @keyframes heroSink {
     to {
-      transform: scale(1.08) translateY(6%);
+      translate: 0 64px;
     }
   }
 }

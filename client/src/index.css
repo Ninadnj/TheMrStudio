@@ -2889,83 +2889,120 @@
     }
   }
 
-  /* ---------- Gallery ---------- */
-  .gallery-head {
+  /* ---------- Section bar: a big title on the left, a small label on the right ---------- */
+  .section-bar {
     display: flex;
-    flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 1.5rem 3rem;
+    gap: 1rem;
+    padding-top: clamp(3.5rem, 7vw, 6.5rem);
+    padding-bottom: 1.125rem;
   }
-  .gallery-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.5rem;
+  .section-big {
+    font-family: var(--font-display);
+    font-size: clamp(3.125rem, 6.4vw, 5.75rem);
+    font-weight: 300;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+  }
+  .section-tabs {
+    padding-bottom: 0.75rem;
+  }
+
+  /* ---------- Gallery: framed photos over giant outline numerals, between two hairlines ---------- */
+  .gallery-strip {
+    display: flex;
     margin: 0;
     padding: 0;
+    overflow-x: auto;
     list-style: none;
+    border-block: 1px solid var(--theme-text);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
   }
-  @media (min-width: 1024px) {
-    .gallery-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1.25rem;
-    }
+  .gallery-strip::-webkit-scrollbar {
+    display: none;
   }
-  .gallery-grid > li {
-    animation: heroRise 700ms var(--ease) both;
+  .gallery-strip > li {
+    flex: none;
+    width: 18.75rem;
+    scroll-snap-align: center;
   }
-  .gallery-tile {
+  .gallery-frame {
     position: relative;
     display: block;
     width: 100%;
-    overflow: hidden;
-    aspect-ratio: 4 / 5;
-    border-radius: var(--radius-s);
-    background: var(--theme-surface-muted);
+    height: 25rem;
+    overflow: clip;
   }
-  @media (min-width: 1024px) {
-    .gallery-tile {
-      border-radius: var(--radius-xs);
+  .gallery-num {
+    position: absolute;
+    inset-inline: 0;
+    top: 10.5rem;
+    color: transparent;
+    font-family: var(--font-display);
+    font-size: 15.625rem;
+    line-height: 12.5rem;
+    text-align: center;
+    -webkit-text-stroke: 1px var(--theme-text);
+    pointer-events: none;
+  }
+  .gallery-frame :is(img, video) {
+    position: absolute;
+    top: 2.5rem;
+    left: 50%;
+    width: 11.875rem;
+    height: 16.25rem;
+    margin-left: -5.9375rem;
+    object-fit: cover;
+    transition: scale var(--dur-reveal) var(--ease);
+  }
+  @media (hover: hover) {
+    .gallery-frame:hover :is(img, video) {
+      scale: 1.03;
     }
   }
-  .gallery-tile img,
-  .gallery-tile video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 1200ms var(--ease);
+  .gallery-frame:focus-visible {
+    outline: 2px solid var(--theme-text);
+    outline-offset: -4px;
   }
-  .gallery-tile:hover img,
-  .gallery-tile:hover video {
-    transform: scale(1.03);
-  }
-  .gallery-tile-tag {
-    position: absolute;
-    left: 0.75rem;
-    bottom: 0.75rem;
-    padding: 0.2rem 0.55rem;
-    border-radius: var(--radius-full);
-    background: color-mix(in srgb, var(--theme-surface) 86%, transparent);
-    color: var(--theme-text);
-    font-size: 0.6875rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    opacity: 0;
-    transform: translateY(4px);
-    transition:
-      opacity var(--dur-ui) var(--ease),
-      transform var(--dur-ui) var(--ease);
-  }
-  .gallery-tile:hover .gallery-tile-tag,
-  .gallery-tile:focus-visible .gallery-tile-tag {
-    opacity: 1;
-    transform: translateY(0);
+  @media (min-width: 900px) {
+    .gallery-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      padding-inline: clamp(0.5rem, 1.5vw, 1.375rem);
+      overflow: clip;
+    }
+    .gallery-strip > li {
+      width: auto;
+    }
+    .gallery-frame {
+      height: 29.375rem;
+    }
+    .gallery-num {
+      top: 11.875rem;
+      font-size: clamp(8.125rem, 13vw, 11.75rem);
+    }
+    .gallery-frame :is(img, video) {
+      top: 2.75rem;
+      width: 12.5rem;
+      height: 17.125rem;
+      margin-left: -6.25rem;
+    }
+    /* Every second frame: photo set lower, numeral above it */
+    .gallery-strip > li:nth-child(even) .gallery-num {
+      top: 3.75rem;
+    }
+    .gallery-strip > li:nth-child(even) :is(img, video) {
+      top: 9.5rem;
+    }
   }
   .gallery-empty {
     display: grid;
     gap: 1.25rem;
-    padding-block: 2rem;
-    border-top: 1px solid var(--theme-line);
+    padding-block: 2rem 3rem;
+    border-top: 1px solid var(--theme-text);
   }
 
   /* Lightbox */
@@ -3002,7 +3039,6 @@
     justify-content: center;
     width: 2.75rem;
     height: 2.75rem;
-    border-radius: var(--radius-full);
     border: 1px solid currentColor;
     color: inherit;
     opacity: 0.85;
@@ -3173,36 +3209,28 @@
     color: var(--theme-text);
   }
 
-  /* ---------- Prices: a menu ---------- */
-  .prices-grid {
+  /* ---------- Prices: a menu in columns ---------- */
+  .prices-tools {
     display: grid;
-    gap: 2.5rem;
+    gap: 0.75rem;
+    padding-bottom: 1.25rem;
   }
-  @media (min-width: 1024px) {
-    .prices-grid {
-      grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-      gap: clamp(3rem, 6vw, 7rem);
-      align-items: start;
+  @media (min-width: 900px) {
+    .prices-tools {
+      grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+      align-items: end;
+      gap: 2.75rem;
     }
-    .prices-head {
-      position: sticky;
-      top: 6.5rem;
+    .prices-tools .text-tabs {
+      justify-content: flex-end;
     }
-  }
-  .prices-head {
-    display: grid;
-    gap: 1.25rem;
-  }
-  .prices-title {
-    font-size: var(--text-display);
   }
   .prices-search {
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    margin-top: 0.5rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 1px solid var(--theme-line);
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid var(--theme-text);
     color: var(--theme-muted1);
     transition: border-color var(--dur-ui) var(--ease);
   }
@@ -3269,114 +3297,100 @@
 
   .prices-menu {
     display: grid;
-    gap: clamp(2.5rem, 2rem + 2vw, 4rem);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 0 2.75rem;
+    border-top: 1px solid var(--theme-text);
+  }
+  .menu-group {
+    padding: 1.5rem 0 2.125rem;
   }
   .menu-group-head {
     display: flex;
-    flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 0.25rem 1rem;
-    padding-bottom: 0.75rem;
+    gap: 0.625rem;
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.875rem;
     border-bottom: 1px solid var(--theme-text);
   }
   .menu-group-title {
-    font-size: var(--text-title);
+    font-family: var(--font-display);
+    font-size: 1.875rem;
+    font-weight: 300;
+    line-height: 1.15;
   }
   .menu-group-meta {
-    color: var(--theme-muted1);
-    font-size: var(--text-small);
-    font-variant-numeric: tabular-nums;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-variant-numeric: lining-nums;
+    white-space: nowrap;
   }
   .menu-rows {
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  .menu-rows li + li {
-    border-top: 1px solid var(--theme-line);
-  }
   .menu-row {
     display: flex;
     align-items: baseline;
-    gap: 0.75rem;
+    gap: 0.5rem;
     width: 100%;
-    min-height: 3.5rem;
-    padding: 0.9rem 0;
+    min-height: 2.75rem;
+    padding: 0.5rem 0;
+    font-size: 0.9375rem;
+    line-height: 1.35;
     text-align: left;
-    color: var(--theme-text);
   }
   .menu-row-name {
     display: grid;
+    gap: 0.125rem;
     min-width: 0;
-    max-width: 70%;
   }
   .menu-row-name small {
     color: var(--theme-muted1);
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
   }
   .menu-row-leader {
     flex: 1;
-    min-width: 1.5rem;
-    border-bottom: 1px dotted var(--theme-muted2);
-    transform: translateY(-0.3em);
+    min-width: 0.875rem;
+    border-bottom: 1px dotted var(--theme-text);
+    translate: 0 -4px;
   }
   .menu-row-price {
-    flex-shrink: 0;
-    font-variant-numeric: tabular-nums;
-    font-weight: 500;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-variant-numeric: lining-nums tabular-nums;
+    white-space: nowrap;
   }
   .menu-row-currency {
-    color: var(--theme-muted1);
-    font-weight: 400;
+    font-size: 0.8em;
   }
-  .menu-row-book {
-    flex-shrink: 0;
-    width: 4.75rem;
-    color: var(--theme-gold-text);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    text-align: right;
+  .menu-row-arrow {
+    flex: none;
+    align-self: center;
+    opacity: 0.35;
     transition:
       opacity var(--dur-ui) var(--ease),
-      transform var(--dur-ui) var(--ease);
+      translate var(--dur-ui) var(--ease);
   }
-  @media (hover: hover) {
-    .menu-row-book {
-      opacity: 0;
-      transform: translateX(-4px);
-    }
-    .menu-row:hover .menu-row-book,
-    .menu-row:focus-visible .menu-row-book {
-      opacity: 1;
-      transform: translateX(0);
-    }
+  .menu-row:hover .menu-row-arrow,
+  .menu-row:focus-visible .menu-row-arrow {
+    opacity: 1;
+    translate: 3px 0;
   }
-  .menu-row-book-icon {
-    display: none;
+  .menu-row:hover .menu-row-name > span {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
   }
-  /* Phones: names get the full width; the leader goes and "Book" becomes a gold arrow */
-  @media (max-width: 639px) {
-    .menu-row-name {
-      flex: 1;
-      max-width: none;
-    }
-    .menu-row-leader {
-      display: none;
-    }
-    .menu-row-book {
-      width: auto;
-      align-self: center;
-    }
-    .menu-row-book-text {
-      display: none;
-    }
-    .menu-row-book-icon {
-      display: block;
-    }
+  .prices-empty {
+    grid-column: 1 / -1;
+    padding-block: 1.5rem;
+    color: var(--theme-muted1);
   }
-  .prices-empty,
   .prices-note {
+    padding-block: 1rem 0;
+    border-top: 1px solid var(--theme-text);
     color: var(--theme-muted1);
     font-size: var(--text-small);
   }
@@ -3537,11 +3551,6 @@
   transform: scale(1.12);
 }
 
-/* The gallery now arrives on scroll instead of all at once on load */
-.motion .gallery-grid > li {
-  animation: none;
-}
-
 /* Price menu: the heading rule and each dotted leader draw in, like a menu being written */
 .motion .menu-group-head {
   position: relative;
@@ -3595,6 +3604,34 @@
   @keyframes heroSink {
     to {
       translate: 0 64px;
+    }
+  }
+  /* Gallery numerals drift as the frames pass: sideways in the phone strip, upwards on desktop */
+  .motion .gallery-num {
+    animation: numSlide linear both;
+    animation-timeline: view(inline);
+  }
+  @media (min-width: 900px) {
+    .motion .gallery-num {
+      animation-name: numRise;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+  }
+  @keyframes numSlide {
+    from {
+      translate: 22% 0;
+    }
+    to {
+      translate: -22% 0;
+    }
+  }
+  @keyframes numRise {
+    from {
+      translate: 0 28px;
+    }
+    to {
+      translate: 0 -28px;
     }
   }
   /* Desktop: each service block opens upwards as it scrolls in */

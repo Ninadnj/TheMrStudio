@@ -43,8 +43,10 @@ deployed until Nina runs `/deploy-mr-studio`.
   4. Services blocks + marquee: **done** (numerals 5 / 10 / 100 read from the in-memory price
      menu; phone stacking and desktop columns checked, light and dark, KA and EN; a block
      scrolls to its price group).
-  5. Gallery + price list: next.
-  6. Contact/footer, bottom bar, old CSS removal, `make check`.
+  5. Gallery + price list: **done** (7 in-memory photos; filter, lightbox next/close, search,
+     empty search message, a price row opens booking with that treatment ticked; 375 and
+     1280px, light and dark).
+  6. Contact/footer, bottom bar, old CSS removal, `make check`: next.
   Mockup: https://claude.ai/artifact/Cd6dYytiMRBggT3YUzgBSZ (private canvas).
   Local admin check needs `ADMIN_PASSWORD` in the environment (in-memory server has no admin otherwise).
 

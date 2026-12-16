@@ -32,6 +32,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Bold editorial redesign, step 4 of 6: services are three blocks (ink, sand, ink) with the
   starting price as a giant numeral read from the price menu, and a running line of the four
   service names above them. The service photos and seals in this section are gone.
+- Bold editorial redesign, step 5 of 6: the gallery shows the photos in sharp frames over
+  giant outline numerals (a strip to swipe on phones); the price list is columns of groups
+  with dotted leaders and the price as a numeral. Filter, search, photo viewer and booking
+  from a price row work as before.
 - Home page design (mockup D, chosen by Nina): editorial hero with the name stacked large
   beside the illustration (sharp at its own size); desktop services as three tall photo
   panels with starting prices computed from the price menu.

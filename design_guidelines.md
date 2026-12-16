@@ -229,11 +229,17 @@ Under the list: View prices and the WhatsApp link.
   time in the display face, reference #, address with map link, Add to calendar, aftercare
   tip, "What to expect". A camel hairline draws in. No confetti.
 
+### Section bar
+Gallery and prices open with the same bar: the title large in the display face on the left,
+a small label on the right ("01 — 07", "27 პროცედურა").
+
 ### Prices (menu)
-Service name left, hairline leader, tabular price right, duration muted.
-Search is a minimal underline input. Each row has a quiet "Book" affordance.
+Columns of groups between hairlines. Group: title and "5 ₾-დან" in the display face over an
+ink rule. Row: name (English name and duration muted beneath), dotted leader, the price as a
+display numeral, a small arrow. A row opens the booking sheet with that treatment ticked.
+Search is an underlined input; the group filter is text tabs.
 The owner edits groups, treatments, prices and durations in the admin (ფასები);
-the list, the services index and the booking sheet all read `/api/price-menu`.
+the list, the services blocks and the booking sheet all read `/api/price-menu`.
 
 ### Marquee
 One running line of the four service names in the display face, every second name as an
@@ -251,8 +257,10 @@ a small moving line drawing (nails, beams, ripples). Numbers come from the owner
   rules whose class names it cannot find in the source.
 
 ### Gallery
-Strict grid with consistent ratios (4:5), category filter as text tabs with an animated
-underline. Lightbox with keyboard and swipe.
+The owner's photos in sharp frames over giant outline numerals ("01", "02"…), between two
+hairlines. Phones: a strip to swipe (scroll snap). From 900px: a row of frames, every second
+one set lower. Category filter as text tabs. Lightbox with keyboard and swipe, and a link
+that books that service.
 
 ### Footer
 Big quiet sign-off: address, hours, phone, WhatsApp, Instagram, small map.

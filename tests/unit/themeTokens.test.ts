@@ -135,3 +135,29 @@ describe.each([
     if (es > 3) expect(Math.min(Math.abs(h - eh), 360 - Math.abs(h - eh))).toBeLessThanOrEqual(2);
   });
 });
+
+// An ink block (the booking confirmation, the dark service blocks, contact) is a piece of the
+// dark page inside the light one: it re-declares the theme tokens with the dark values.
+describe("ink block", () => {
+  const start = css.indexOf("  .ink-block {");
+  const body = start === -1 ? "" : css.slice(start, css.indexOf("\n  }", start));
+  const ink = Object.fromEntries([...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
+
+  it.each([
+    ["--theme-bg"],
+    ["--theme-surface"],
+    ["--theme-surface-muted"],
+    ["--theme-text"],
+    ["--theme-muted1"],
+    ["--theme-muted2"],
+    ["--theme-line"],
+    ["--theme-accent"],
+    ["--theme-accent-hover"],
+    ["--theme-on-accent"],
+    ["--theme-gold"],
+    ["--theme-gold-text"],
+    ["--theme-danger"],
+  ])("%s is the dark theme's value", (name) => {
+    expect(ink[name]).toBe(dark[name]);
+  });
+});

@@ -32,7 +32,8 @@ export default function MobileBottomNav() {
   ];
 
   useEffect(() => {
-    const ids: SectionId[] = ["services", "gallery", "booking", "contact"];
+    // "Book" is an action, not a place: the booking list sits under the hero, so it counts as home
+    const ids: SectionId[] = ["services", "gallery", "contact"];
     const handleScroll = () => {
       const y = window.scrollY + window.innerHeight * 0.4;
       let current: SectionId = "home";

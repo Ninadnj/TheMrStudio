@@ -1,11 +1,7 @@
 import type { HeroContent } from "@shared/schema";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight } from "lucide-react";
-import { hapticTap } from "@/lib/haptics";
 import { heroLayout } from "@/lib/heroLayout";
 import { useLang } from "@/lib/i18n";
-import { scrollBehavior } from "@/lib/motion";
-import { requestBooking } from "@/lib/serviceMenu";
 import { useStudio } from "@/lib/studio";
 
 /** The studio's illustrated figure, cut out of its ground; preloaded in index.html. Admin uploads replace it. */
@@ -72,34 +68,6 @@ export default function Hero() {
         <p className="label hero-kinds">{t("ფრჩხილები · ლაზერი · ესთეტიკა", "Nails · Laser · Aesthetics")}</p>
         <a className="label label-latin hero-phone" href={studio.phone.href}>
           {studio.phone.display}
-        </a>
-      </div>
-
-      <div className="hero-actions edge hero-rise" style={{ animationDelay: "700ms" }}>
-        <button
-          type="button"
-          onClick={() => {
-            hapticTap();
-            requestBooking();
-          }}
-          className="pill-primary"
-          data-testid="hero-cta-book"
-        >
-          {t("დაჯავშნა", "Book appointment")}
-        </button>
-        {/* biome-ignore lint/a11y/useValidAnchor: a real in-page link (works without JS); the handler only smooths the scroll */}
-        <a
-          href="#prices"
-          onClick={(e) => {
-            e.preventDefault();
-            hapticTap();
-            document.getElementById("prices")?.scrollIntoView({ behavior: scrollBehavior() });
-          }}
-          className="link-line"
-          data-testid="hero-view-prices"
-        >
-          {t("ფასების ნახვა", "View prices")}
-          <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
         </a>
       </div>
     </section>

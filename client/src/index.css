@@ -102,7 +102,8 @@
    ========================================================================== */
 :root {
   /* Type families. Georgian glyphs fall through to the Georgian faces. */
-  --font-display: "Bodoni Moda", "Noto Serif Georgian", Georgia, serif;
+  /* Noto Sans Georgian is listed only for the lari sign (₾), which the serif files do not have */
+  --font-display: "Bodoni Moda", "Noto Serif Georgian", "Noto Sans Georgian", Georgia, serif;
   /* Small caps labels and service names: Geist for Latin, BPG Nino Mtavruli for Georgian */
   --font-label: "Geist", "BPG Nino Mtavruli", "Noto Sans Georgian", system-ui, sans-serif;
   --font-text: "Geist", "Noto Sans Georgian", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
@@ -1664,78 +1665,424 @@
     border: 1px solid color-mix(in srgb, var(--theme-line) 75%, transparent);
   }
 
-  /* ---------- Booking section on the page ---------- */
-  .booking-intro {
-    display: grid;
-    gap: 3rem;
+  /* Ink block: a piece of the dark page inside the light one (booking confirmation, dark
+     service blocks, contact). It re-declares the theme tokens with the dark values, so
+     everything inside reads correctly without its own colour rules. Kept equal to .dark by
+     tests/unit/themeTokens.test.ts. */
+  .ink-block {
+    --theme-bg: #17191b;
+    --theme-surface: #1f2124;
+    --theme-surface-muted: #292b2e;
+    --theme-text: #f2ece4;
+    --theme-muted1: #cbc4b8;
+    --theme-muted2: #8d877e;
+    --theme-line: #3a3c40;
+    --theme-accent: #f2ece4;
+    --theme-accent-hover: #fffaf3;
+    --theme-on-accent: #17191b;
+    --theme-gold: #dbad7a;
+    --theme-gold-text: #dbad7a;
+    --theme-danger: #f2a07b;
+    background: var(--theme-bg);
+    color: var(--theme-text);
   }
-  @media (min-width: 1024px) {
-    .booking-intro {
-      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-      align-items: end;
-      gap: clamp(3rem, 6vw, 7rem);
-    }
+
+  /* ---------- Booking sheet: editorial look ----------
+     Hairlines instead of cards, numbered rows, underlined fields. What is chosen fills with
+     ink; quiet states (the specialist line, the calendar button) keep a sand wash. */
+  .booking-sheet {
+    background: var(--theme-bg);
   }
-  .booking-intro-head {
-    display: grid;
-    gap: 1.5rem;
+  .booking-sheet-title {
+    font-size: 2.25rem;
+    font-weight: 300;
   }
-  .booking-intro-title {
-    font-size: var(--text-display);
+  .booking-sheet-close,
+  .booking-back-button {
+    border-color: var(--theme-text);
+    background: transparent;
   }
-  .booking-intro-actions {
-    display: flex;
-    flex-wrap: wrap;
+  .booking-stepper-bar {
+    height: 2px;
+    background: color-mix(in srgb, var(--theme-text) 16%, transparent);
+  }
+  .booking-stepper-item[data-done="true"] .booking-stepper-bar::after {
+    background: var(--theme-text);
+  }
+  .booking-stepper-item[data-done="true"] .booking-stepper-num {
+    color: var(--theme-text);
+  }
+  .booking-block-label {
+    font-family: var(--font-label);
+    font-size: 0.6875rem;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .booking-block-label em {
+    font-family: var(--font-text);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  /* Step 1: the four services as numbered rows; the chosen one fills with ink */
+  .booking-category-list {
+    border-top: 1px solid var(--theme-text);
+  }
+  .booking-category,
+  .booking-treatment {
+    border: 0;
+    border-bottom: 1px solid var(--theme-text);
+    border-radius: 0;
+    color: var(--theme-text);
+    background: linear-gradient(var(--theme-text), var(--theme-text)) no-repeat 0 100% / 100% 0;
+    transition:
+      background-size 500ms var(--ease),
+      color 250ms var(--ease),
+      padding 500ms var(--ease);
+  }
+  .booking-category {
+    flex-direction: row;
     align-items: center;
-    gap: 1rem 1.75rem;
-    margin-top: 0.5rem;
+    justify-content: flex-start;
+    gap: 0.875rem;
+    width: 100%;
+    min-height: 3.75rem;
+    padding: 0.5rem 0;
   }
-  @media (max-width: 639px) {
-    .booking-intro-actions .pill-primary {
-      width: 100%;
-    }
+  .booking-category:hover,
+  .booking-treatment:hover {
+    border-color: var(--theme-text);
   }
-  .booking-intro-side {
+  .booking-category[data-active="true"],
+  .booking-treatment[data-active="true"] {
+    border-color: var(--theme-text);
+    background: linear-gradient(var(--theme-text), var(--theme-text)) no-repeat 0 100% / 100% 100%;
+    box-shadow: none;
+    color: var(--theme-bg);
+    padding-inline: 0.875rem;
+  }
+  .booking-category-num {
+    flex: none;
+    width: 1.375rem;
+  }
+  .booking-category-name {
+    min-width: 0;
+    font-family: var(--font-display);
+    font-size: 1.625rem;
+    font-weight: 300;
+    line-height: 1.1;
+  }
+
+  /* Treatments: hairline rows, the price as a numeral */
+  .booking-treatment-list.app-list {
+    border: 0;
+    border-top: 1px solid var(--theme-text);
+    border-radius: 0;
+    background: transparent;
+  }
+  .booking-treatment-list.app-list > * + * {
+    border-top: 0;
+  }
+  .booking-treatment {
+    min-height: 4rem;
+    padding: 0.75rem 0;
+  }
+  .booking-treatment:hover {
+    background-color: transparent;
+  }
+  .booking-treatment-title {
+    display: block;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+  .booking-treatment-sub {
+    display: block;
+    margin-top: 0.125rem;
+    font-size: 0.75rem;
+    line-height: 1.35;
+    opacity: 0.7;
+  }
+  .booking-treatment-price {
+    flex: none;
+    font-family: var(--font-display);
+    font-size: 1.625rem;
+    line-height: 1;
+    white-space: nowrap;
+    font-variant-numeric: lining-nums;
+  }
+  .booking-treatment-price small {
+    margin-left: 0.15em;
+    font-size: 0.6em;
+  }
+  .booking-check {
+    border: 1px solid currentColor;
+    border-radius: 0;
+    color: inherit;
+  }
+  .booking-treatment[data-active="true"] .booking-check {
+    border-color: var(--theme-bg);
+    background: var(--theme-bg);
+    color: var(--theme-text);
+    transform: none;
+  }
+  .booking-group-label {
+    padding: 1rem 0 0.5rem;
+    border-bottom: 1px solid var(--theme-text);
+    background: transparent;
+    font-family: var(--font-label);
+    font-size: 0.6875rem;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+  }
+  .booking-staff-line,
+  .booking-review {
+    border-color: var(--theme-text);
+    border-radius: 0;
+  }
+  .booking-review {
+    background: transparent;
+  }
+  .booking-review-row + .booking-review-row {
+    border-top-color: var(--theme-text);
+  }
+  .booking-review-label {
+    color: var(--theme-muted1);
+    font-family: var(--font-label);
+    font-weight: 400;
+  }
+
+  /* Step 2: dates and times as hairline cells */
+  .booking-date-chip,
+  .booking-time-chip {
+    border: 1px solid var(--theme-text);
+    border-radius: 0;
+    background: transparent;
+  }
+  .booking-date-chip strong {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 400;
+  }
+  .booking-date-chip[data-active="true"] {
+    background: var(--theme-text);
+    box-shadow: none;
+    color: var(--theme-bg);
+  }
+  .booking-date-chip[data-active="true"] span,
+  .booking-date-chip[data-active="true"] em {
+    color: inherit;
+  }
+  .booking-time-chip:disabled {
+    border-style: solid;
+    border-color: var(--theme-line);
+  }
+  .booking-calendar-button,
+  .booking-add-note {
+    border-color: var(--theme-text);
+    background: transparent;
+  }
+  .booking-calendar-button svg {
+    color: inherit;
+  }
+
+  /* Step 3: underlined fields */
+  .booking-sheet .float-field {
+    border: 0;
+    border-bottom: 1px solid var(--theme-text);
+    border-radius: 0;
+    background: transparent;
+  }
+  .booking-sheet .float-field:focus-within {
+    box-shadow: 0 1px 0 0 var(--theme-text);
+  }
+  .booking-sheet .float-field[data-invalid] {
+    border-bottom-color: var(--theme-danger);
+  }
+  .booking-sheet .float-input {
+    padding-inline: 0;
+  }
+  .booking-sheet .float-label {
+    left: 0;
+    max-width: 100%;
+  }
+  .booking-sheet .booking-field-error {
+    margin-left: 0;
+  }
+  .booking-sheet-footer {
+    border-top-color: var(--theme-text);
+    background: color-mix(in srgb, var(--theme-bg) 90%, transparent);
+  }
+
+  /* Confirmation: the invitation card is an ink block */
+  .invitation-card.ink-block {
+    border-color: var(--theme-line);
+    border-radius: 0;
+    background: var(--theme-bg);
+  }
+
+  /* ---------- Booking list on the page: the four services, numbered, right under the hero ---------- */
+  .book {
     display: grid;
-    gap: 2rem;
+    gap: 1.625rem;
+    padding-block: 2.5rem 3rem;
+    scroll-margin-top: 3.5rem;
   }
-  .booking-intro-steps {
-    display: grid;
+  .book-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.875rem;
+  }
+  .book-title,
+  .book-count {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(3.125rem, 6.4vw, 5.75rem);
+    font-weight: 300;
+    line-height: 1;
+  }
+  .book-title {
+    letter-spacing: -0.02em;
+  }
+  html[lang="ka"] .book-title {
+    letter-spacing: 0;
+  }
+  .book-count {
+    font-weight: 400;
+    font-variant-numeric: lining-nums;
+  }
+  .book-count i {
+    font-style: italic;
+    color: var(--theme-muted1);
+  }
+  .book-steps {
+    display: flex;
+    gap: 4px;
+  }
+  .book-steps span {
+    flex: 1;
+    height: 2px;
+    background: color-mix(in srgb, var(--theme-text) 16%, transparent);
+  }
+  .book-steps span[data-on] {
+    background: var(--theme-text);
+  }
+  .book-note {
+    margin: 0.875rem 0 0;
+    font-size: var(--text-small);
+    color: var(--theme-muted1);
+  }
+  .book-list-label {
+    margin: 0;
+    padding-bottom: 0.625rem;
+    border-bottom: 1px solid var(--theme-text);
+  }
+  .book-list ol {
     margin: 0;
     padding: 0;
     list-style: none;
-    border-top: 1px solid var(--theme-line);
   }
-  .booking-intro-steps li {
+  /* A row fills with ink from its hairline when touched or hovered */
+  .book-row {
     display: flex;
-    align-items: baseline;
-    gap: 1.25rem;
-    padding: 1.1rem 0;
-    border-bottom: 1px solid var(--theme-line);
-  }
-  .booking-intro-num {
-    flex-shrink: 0;
-    width: 2.25rem;
-    font-family: var(--font-display);
-    font-style: italic;
-    font-size: 1.75rem;
-    line-height: 1;
-    color: var(--theme-gold-text);
-    font-variant-numeric: tabular-nums;
-  }
-  .booking-intro-steps strong {
-    display: block;
+    align-items: center;
+    gap: 0.875rem;
+    width: 100%;
+    min-height: 4.125rem;
+    padding: 0.625rem 0;
+    border-bottom: 1px solid var(--theme-text);
+    text-align: left;
     color: var(--theme-text);
-    font-weight: 500;
+    background: linear-gradient(var(--theme-text), var(--theme-text)) no-repeat 0 100% / 100% 0;
+    transition:
+      background-size 500ms var(--ease),
+      color 250ms var(--ease),
+      padding 500ms var(--ease),
+      scale var(--dur-ui) var(--ease);
   }
-  .booking-intro-steps strong + span {
-    display: block;
-    color: var(--theme-muted1);
-    font-size: var(--text-small);
+  .book-row:active {
+    scale: 0.985;
   }
-  .booking-intro-shortcuts {
-    display: grid;
-    gap: 0.75rem;
+  @media (hover: hover) {
+    .book-row:hover {
+      background-size: 100% 100%;
+      color: var(--theme-bg);
+      padding-inline: 0.875rem;
+    }
+    .book-row:hover .book-row-arrow {
+      translate: 4px 0;
+    }
+  }
+  .book-row:active,
+  .book-row:focus-visible {
+    background-size: 100% 100%;
+    color: var(--theme-bg);
+    padding-inline: 0.875rem;
+  }
+  .book-row-num {
+    flex: none;
+    width: 1.375rem;
+  }
+  .book-row-name {
+    min-width: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.875rem, 3.2vw, 2.875rem);
+    font-weight: 300;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+  .book-row-arrow {
+    flex: none;
+    width: 1.875rem;
+    margin-left: auto;
+    transition: translate 500ms var(--ease);
+  }
+  .book-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.75rem;
+    margin-top: 1.5rem;
+  }
+  @media (min-width: 1024px) {
+    .book {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+      align-items: start;
+      gap: 2.5rem 6%;
+      padding-block: clamp(3.5rem, 7vw, 6.5rem);
+    }
+    .book-lead {
+      position: sticky;
+      top: 5.5rem;
+    }
+    .book-head {
+      display: block;
+      padding-bottom: 0;
+    }
+    .book-count {
+      line-height: 1.15;
+    }
+    .book-steps {
+      max-width: 22.5rem;
+      margin-top: 1.125rem;
+    }
+    .book-note {
+      margin-top: 1.125rem;
+    }
+    .book-list-label {
+      padding-bottom: 0.75rem;
+    }
+    .book-row {
+      min-height: 5.5rem;
+    }
+    .book-row-num {
+      width: 2.5rem;
+    }
+    .book-row-arrow {
+      width: 2.75rem;
+    }
   }
 
   /* ---------- Confirmation: invitation card ---------- */
@@ -2167,19 +2514,6 @@
       display: block;
     }
   }
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem 1.75rem;
-    padding-block: 0.5rem clamp(2.5rem, 2rem + 3vw, 4.5rem);
-  }
-  @media (max-width: 639px) {
-    .hero-actions .pill-primary {
-      width: 100%;
-    }
-  }
-
   /* Mobile tab bar — the only floating element on phones */
   .tabbar {
     display: flex;

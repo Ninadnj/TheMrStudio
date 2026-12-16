@@ -60,7 +60,10 @@ Rules
 - Ink blocks (services 01 and 03, contact, the booking confirmation) use `--theme-text` as
   ground and `--theme-bg` as type in light mode; in dark mode they stay ink with a
   hairline, so the page never inverts to a cream block.
-- Selection = sand wash + ink hairline. Never grey.
+- Selection = an ink fill with page-colour type (rows, dates, times). Quiet states (the
+  specialist line, the calendar button on hover) use a sand wash. Never grey.
+- `.ink-block` re-declares the theme tokens with the dark values, so anything placed inside
+  an ink block reads correctly without its own colour rules.
 - Disabled = `--theme-muted2` text with a strike-through or dashed border, never a faded primary.
 - Overlays (sheet, lightbox) dim the page with ink at 40%, plus a 6px blur.
 - shadcn HSL variables (`--background`, `--primary`, …) mirror these values so the admin
@@ -196,28 +199,35 @@ The only floating element on phones: Home · Services · Gallery · **Book** · 
 "Book" opens the booking sheet. No other floating buttons on mobile.
 
 ### Buttons
-- **Primary**: espresso pill (`--theme-accent`), 52px tall, 15px medium text. One per screen.
+- **Primary**: ink rectangle (`--theme-accent`), 52px tall, 15px medium text. One per screen.
 - **Secondary**: text link with a 1px underline that draws in on hover.
-- **Quiet**: hairline pill, used inside the booking flow (calendar, change).
+- **Quiet**: hairline box, used inside the booking flow (calendar, change).
 
 ### Inputs
-Large (56px), soft 1px border or underline, floating label, inline validation in calm
-language under the field (`--theme-danger`). Focus = espresso border + 3px champagne ring.
+Underlined fields on the page ground (56px, 1px ink line that thickens on focus), floating
+label, inline validation in calm language under the field (`--theme-danger`).
 
-### Seals (service icons)
-Fine-line studio icons (`StudioIcons.tsx`) inside a gold-rimmed disc. Never stock
-pictograms or emoji. One gold detail per icon.
+### Booking list (on the page)
+Booking comes first: directly under the hero, the four services as a numbered list
+("01 მანიკური →"), service names in the display face. A row fills with ink from its hairline
+on hover or touch and opens the booking sheet with that service chosen. Beside it (above it
+on phones): the title, "1/3", three progress segments, and "დადასტურებას ელ. ფოსტით მიიღებთ".
+Under the list: View prices and the WhatsApp link.
 
-### Booking (the most important screen)
+### Booking sheet (the most important screen)
 - Phone: vaul bottom sheet, 94% height, drag handle, pinned footer action.
 - Desktop: two columns — steps left, a live **appointment card** right that fills in as
   she chooses (service, specialist, date, time, duration, price).
-- Stepper: thin line with numerals, not pills.
-- Date: 14-day strip + calendar button; time: clean grid, booked slots softly disabled.
+- Stepper: 2px segments with italic numerals.
+- Step 1: the four services as numbered hairline rows, then the treatments as hairline rows
+  with a square tick box and the price as a display numeral. What is chosen fills with ink.
+- Step 2: 14-day strip of hairline date cells + calendar button; times as a grid of hairline
+  cells, booked slots struck through.
+- Step 3: underlined fields.
 - Microcopy: "No prepayment. We'll confirm by email {within X hours}." Clients are confirmed by email, never by phone.
-- **Confirmation = invitation card**: wordmark, her name, treatment, date and time in
-  display serif, reference #, address with map link, Add to calendar, aftercare tip,
-  "What to expect". A gold hairline draws in. No confetti.
+- **Confirmation = invitation card**, an ink block: wordmark, her name, treatment, date and
+  time in the display face, reference #, address with map link, Add to calendar, aftercare
+  tip, "What to expect". A camel hairline draws in. No confetti.
 
 ### Prices (menu)
 Service name left, hairline leader, tabular price right, duration muted.

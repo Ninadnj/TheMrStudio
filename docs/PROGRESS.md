@@ -36,8 +36,11 @@ deployed until Nina runs `/deploy-mr-studio`.
   2. Hero, header row, offer line: **done** (cut-out figure between the letters; uploaded
      photo/video in a frame; offer percentage set large; checked 375/1024/1280, KA/EN, light/dark).
      Not checked: a real video file in the hero frame, and reduced motion in a browser.
-  3. Booking list under the hero + restyled booking sheet: next.
-  4. Services blocks + marquee.
+  3. Booking list under the hero + restyled booking sheet: **done** (full test booking on the
+     in-memory server at 375px in Georgian: POST /api/bookings 201, validation messages and
+     confirmation card shown; sheet also opened at 1280px, English, dark). The booking sheet's
+     new look is an override block in `index.css`; the superseded older rules go in step 6.
+  4. Services blocks + marquee: next.
   5. Gallery + price list.
   6. Contact/footer, bottom bar, old CSS removal, `make check`.
   Mockup: https://claude.ai/artifact/Cd6dYytiMRBggT3YUzgBSZ (private canvas).

@@ -16,10 +16,11 @@ export default function Home() {
       <main>
         <Hero />
         <SpecialOfferBanner />
+        {/* Booking first: the service list sits directly under the hero */}
+        <BookingSection />
         <Services />
         <Gallery />
         <PriceList />
-        <BookingSection />
       </main>
       <Footer />
       {/* The only floating element on phones */}

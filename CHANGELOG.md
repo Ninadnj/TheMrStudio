@@ -24,6 +24,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   the illustrated figure standing between them on one hairline ("M | R" on phones, "THE | MR
   Studio" from 640px); an owner-uploaded photo or video stands there in a square frame. The
   header is one row of labels. The offer moved under the hero and sets its percentage large.
+- Bold editorial redesign, step 3 of 6: booking comes first. The four services are a numbered
+  list directly under the hero; a row opens the booking sheet with that service chosen. The
+  sheet keeps every step, field and rule and wears the new look (numbered rows, hairline date
+  and time cells, underlined fields, the confirmation as an ink card). The hero's Book button
+  and the old booking section at the bottom of the page are replaced by this list.
 - Home page design (mockup D, chosen by Nina): editorial hero with the name stacked large
   beside the illustration (sharp at its own size); desktop services as three tall photo
   panels with starting prices computed from the price menu.

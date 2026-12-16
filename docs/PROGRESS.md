@@ -53,8 +53,9 @@ deployed until Nina runs `/deploy-mr-studio`.
   ("Nail & Laser", "Studio", "1/3", "₾ · from", "Choose a service"), then `/ship` and
   `/deploy-mr-studio` when happy.
   Not checked: reduced motion in a browser, a real video in the hero frame, a real phone.
-  Changed on purpose, say if unwanted: no embedded Google map in contact (address links to
-  the map); service photos/seals in the services section are gone; the bottom bar has
+  Confirmed by Nina 2026-12-17: contact stays without the embedded Google map (the address
+  links to the map).
+  Changed on purpose, say if unwanted: service photos/seals in the services section are gone; the bottom bar has
   labels only, no icons; the generic Book buttons in the hero and old booking section are
   replaced by the numbered list, the header Book button and the bottom-bar Book cell.
   Left as is: the booking sheet's new look is an override block after the older sheet rules

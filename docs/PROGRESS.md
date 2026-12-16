@@ -46,7 +46,19 @@ deployed until Nina runs `/deploy-mr-studio`.
   5. Gallery + price list: **done** (7 in-memory photos; filter, lightbox next/close, search,
      empty search message, a price row opens booking with that treatment ticked; 375 and
      1280px, light and dark).
-  6. Contact/footer, bottom bar, old CSS removal, `make check`: next.
+  6. Contact/footer, bottom bar, old CSS removal, `make check`: **done** (whole page swept at
+     375 and 1280px, KA and EN, light and dark: no horizontal scroll, no console errors).
+  All six milestones are committed on the branch. Nothing is pushed or deployed.
+  Open for Nina: look at the branch locally (`make dev`), confirm the small labels
+  ("Nail & Laser", "Studio", "1/3", "₾ · from", "Choose a service"), then `/ship` and
+  `/deploy-mr-studio` when happy.
+  Not checked: reduced motion in a browser, a real video in the hero frame, a real phone.
+  Changed on purpose, say if unwanted: no embedded Google map in contact (address links to
+  the map); service photos/seals in the services section are gone; the bottom bar has
+  labels only, no icons; the generic Book buttons in the hero and old booking section are
+  replaced by the numbered list, the header Book button and the bottom-bar Book cell.
+  Left as is: the booking sheet's new look is an override block after the older sheet rules
+  in `index.css` (same result on screen; merging the two is a tidy-up, not a fix).
   Mockup: https://claude.ai/artifact/Cd6dYytiMRBggT3YUzgBSZ (private canvas).
   Local admin check needs `ADMIN_PASSWORD` in the environment (in-memory server has no admin otherwise).
 

@@ -19,6 +19,7 @@ export default defineConfig({
       include: [
         "client/src/lib/heroLayout.ts",
         "client/src/lib/offerPercent.ts",
+        "client/src/lib/phoneParts.ts",
         "client/src/lib/sanitizeText.ts",
         "client/src/lib/serviceMenu.ts",
         "client/src/lib/studio.ts",

@@ -1,149 +1,105 @@
 import { ArrowUpRight } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import Wordmark from "@/components/Wordmark";
 import { hapticTap } from "@/lib/haptics";
 import { useLang } from "@/lib/i18n";
-import { stagger } from "@/lib/reveal";
+import { phoneParts } from "@/lib/phoneParts";
 import { requestBooking } from "@/lib/serviceMenu";
 import { useStudio } from "@/lib/studio";
 
+/** Contact: an ink block that closes the page. The phone number is the headline. */
 export default function Footer() {
   const { t, lang } = useLang();
   const studio = useStudio();
+  const phone = phoneParts(studio.phone.display);
 
-  // Google Maps is heavy: mount it only when the visitor scrolls close to it
-  const mapRef = useRef<HTMLAnchorElement>(null);
-  const [showMap, setShowMap] = useState(false);
-  useEffect(() => {
-    const el = mapRef.current;
-    if (!el || showMap) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setShowMap(true);
-          io.disconnect();
-        }
-      },
-      { rootMargin: "300px 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [showMap]);
+  const links = [
+    {
+      label: "WhatsApp",
+      href: studio.whatsappLink(t("გამარჯობა! მაქვს კითხვა.", "Hi, I have a question.")),
+      testid: "button-whatsapp",
+    },
+    { label: "Instagram", href: studio.instagram, testid: "button-instagram" },
+    { label: "Facebook", href: studio.facebook, testid: "button-facebook" },
+  ].flatMap((link) => (link.href ? [{ ...link, href: link.href }] : []));
 
   return (
-    <footer id="contact" className="site-footer scroll-mt-20 md:scroll-mt-24">
-      <div className="shell footer-grid">
-        <div className="footer-signoff">
-          <h2 id="contact-title" className="eyebrow" data-reveal="rise">
-            {t("კონტაქტი", "Contact")}
-          </h2>
-          <div className="footer-actions" data-reveal="rise" style={stagger(1)}>
-            <button
-              type="button"
-              onClick={() => {
-                hapticTap();
-                requestBooking();
-              }}
-              className="pill-primary"
-              data-testid="footer-booking-cta"
-            >
-              {t("დაჯავშნა", "Book appointment")}
-            </button>
-            <a
-              href={studio.whatsappLink(t("გამარჯობა! მაქვს კითხვა.", "Hi, I have a question."))}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="link-line"
-            >
-              WhatsApp
-              <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} />
-            </a>
-          </div>
-        </div>
+    <footer id="contact" className="contact ink-block scroll-mt-12">
+      <div className="contact-bar edge">
+        <h2 id="contact-title" className="label">
+          {t("კონტაქტი", "Contact")}
+        </h2>
+        <span className="contact-dot" aria-hidden />
+      </div>
 
-        <dl className="footer-info" data-reveal="rise" style={stagger(2)}>
-          <div>
-            <dt>{t("მისამართი", "Address")}</dt>
-            <dd>
-              <a href={studio.mapUrl} target="_blank" rel="noopener noreferrer" data-testid="footer-address">
-                {lang === "ka" ? studio.address.ka : studio.address.en}
-              </a>
-            </dd>
-          </div>
-          {studio.hours && (
+      <div className="contact-main edge">
+        <div className="contact-lead">
+          <a href={studio.phone.href} className="contact-phone" data-testid="footer-phone">
+            {phone.dialCode && <i>{phone.dialCode}</i>}
+            <span>{phone.number}</span>
+          </a>
+
+          <dl className="contact-facts">
             <div>
-              <dt>{t("სამუშაო საათები", "Hours")}</dt>
-              <dd>{lang === "ka" ? studio.hours.ka : studio.hours.en}</dd>
+              <dt className="label">{t("მისამართი", "Address")}</dt>
+              <dd>
+                <a href={studio.mapUrl} target="_blank" rel="noopener noreferrer" data-testid="footer-address">
+                  {lang === "ka" ? studio.address.ka : studio.address.en}
+                </a>
+              </dd>
             </div>
-          )}
-          <div>
-            <dt>{t("ტელეფონი", "Phone")}</dt>
-            <dd>
-              <a href={studio.phone.href} className="tabular-nums" data-testid="footer-phone">
-                {studio.phone.display}
-              </a>
-            </dd>
-          </div>
-          <div>
-            <dt>{t("ელ. ფოსტა", "Email")}</dt>
-            <dd>
-              <a href={`mailto:${studio.email}`} data-testid="footer-email">
-                {studio.email}
-              </a>
-            </dd>
-          </div>
-          {(studio.instagram || studio.facebook) && (
+            {studio.hours && (
+              <div>
+                <dt className="label">{t("სამუშაო საათები", "Hours")}</dt>
+                <dd>{lang === "ka" ? studio.hours.ka : studio.hours.en}</dd>
+              </div>
+            )}
             <div>
-              <dt>{t("გამოგვყევით", "Follow")}</dt>
-              <dd className="footer-social">
-                {studio.instagram && (
-                  <a href={studio.instagram} target="_blank" rel="noopener noreferrer" data-testid="button-instagram">
-                    Instagram
-                  </a>
-                )}
-                {studio.facebook && (
-                  <a href={studio.facebook} target="_blank" rel="noopener noreferrer" data-testid="button-facebook">
-                    Facebook
-                  </a>
-                )}
-                <a href={`mailto:${studio.email}`} className="sr-only" data-testid="button-email">
+              <dt className="label">{t("ელ. ფოსტა", "Email")}</dt>
+              <dd>
+                <a href={`mailto:${studio.email}`} data-testid="footer-email">
                   {studio.email}
                 </a>
               </dd>
             </div>
-          )}
-        </dl>
+          </dl>
 
-        <a
-          ref={mapRef}
-          href={studio.mapUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="footer-map"
-          data-reveal="unveil"
-          style={stagger(3)}
-          aria-label={t("სტუდია რუკაზე", "The studio on the map")}
-        >
-          {showMap && (
-            <iframe
-              src={studio.mapEmbedUrl}
-              title={t("THE MR Studio რუკაზე", "THE MR Studio on the map")}
-              loading="lazy"
-              referrerPolicy="no-referrer"
-              tabIndex={-1}
-            />
-          )}
-        </a>
+          <button
+            type="button"
+            onClick={() => {
+              hapticTap();
+              requestBooking();
+            }}
+            className="pill-primary contact-book"
+            data-testid="footer-booking-cta"
+          >
+            {t("დაჯავშნა", "Book appointment")}
+          </button>
+        </div>
+
+        <ul className="contact-links">
+          {links.map((link) => (
+            <li key={link.label}>
+              <a href={link.href} target="_blank" rel="noopener noreferrer" data-testid={link.testid}>
+                {link.label}
+                <ArrowUpRight className="h-4 w-4" strokeWidth={1} aria-hidden />
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
 
-      <div className="shell footer-base">
-        <span>© 2026 THE MR Studio</span>
-        {/* The maker's credit lives in the developer console (lib/signature.ts) */}
+      {/* The name as one running line; decoration only (the page title and header already say it) */}
+      <div className="contact-marquee" aria-hidden>
+        <div className="marquee-track">
+          {[0, 1].map((round) => (
+            <span key={round}>
+              THE MR <i>Studio</i>
+            </span>
+          ))}
+        </div>
       </div>
 
-      <div className="footer-wordmark" data-reveal="wordmark" aria-hidden>
-        <Wordmark />
-      </div>
+      {/* The maker's credit lives in the developer console (lib/signature.ts) */}
+      <p className="label label-latin contact-base edge">© 2026 THE MR Studio</p>
     </footer>
   );
 }

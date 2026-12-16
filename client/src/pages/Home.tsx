@@ -11,7 +11,7 @@ import SpecialOfferBanner from "@/components/SpecialOfferBanner";
 
 export default function Home() {
   return (
-    <div id="home" className="min-h-screen overflow-x-clip md:pb-0 pb-tabbar">
+    <div id="home" className="min-h-screen overflow-x-clip">
       <Header />
       <main>
         <Hero />

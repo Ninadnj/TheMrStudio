@@ -290,10 +290,6 @@
 }
 
 @layer utilities {
-  .bg-theme-muted\/10 {
-    background-color: color-mix(in srgb, var(--theme-muted1) 10%, transparent);
-  }
-
   /* The primary action colour (design_guidelines.md §2). Used by admin buttons; it must
      exist, or tailwind-merge drops the Button's own bg and the label becomes invisible. */
   .bg-theme-accent {
@@ -328,20 +324,6 @@
     line-height: 1.05;
   }
 
-  /* ============================================
-     APP-LIKE FOUNDATIONS
-     ============================================ */
-
-  /* Safe-area aware spacers (iPhone notch / home indicator) */
-  .safe-bottom {
-    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
-  }
-
-  .pb-tabbar {
-    /* Reserve room for the floating tab bar so content isn't covered */
-    padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
-  }
-
   /* Micro-press: quiet tactile feedback on tap (no bounce) */
   .press-tap {
     transition: transform var(--dur-ui) var(--ease);
@@ -358,18 +340,6 @@
   }
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
-  }
-
-  /* ============================================
-     EDITORIAL PRIMITIVES (design_guidelines.md §3–§6)
-     ============================================ */
-
-  /* Content shell: 1320px editorial width with fluid gutters */
-  .shell {
-    width: 100%;
-    max-width: calc(var(--content-max) + 2 * var(--gutter));
-    margin-inline: auto;
-    padding-inline: var(--gutter);
   }
 
   .section {
@@ -744,13 +714,11 @@
   }
 
   /* Booking — shared tokens for the on-page section and the portaled sheet */
-  .booking-stage,
   .booking-sheet {
     /* Selection = warm champagne wash + espresso edge, never grey */
     --booking-selected: color-mix(in srgb, var(--theme-champagne) 30%, var(--theme-surface));
   }
 
-  .dark .booking-stage,
   .dark .booking-sheet {
     --booking-selected: color-mix(in srgb, var(--theme-champagne) 12%, var(--theme-surface));
   }
@@ -957,43 +925,6 @@
   .booking-category[data-active="true"] {
     border-color: var(--theme-accent);
     background: var(--booking-selected);
-  }
-
-  /* Icon seal — studio icon in a gold-rimmed disc */
-  .studio-seal {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 2.4rem;
-    height: 2.4rem;
-    border-radius: var(--radius-full);
-    color: var(--theme-text);
-    background: linear-gradient(
-      150deg,
-      var(--theme-surface),
-      color-mix(in srgb, var(--theme-champagne) 42%, var(--theme-surface))
-    );
-    border: 1px solid color-mix(in srgb, var(--theme-gold) 55%, transparent);
-    box-shadow:
-      0 0 0 3px color-mix(in srgb, var(--theme-surface) 60%, transparent),
-      0 0 0 4px color-mix(in srgb, var(--theme-gold) 16%, transparent);
-    transition:
-      background-color 0.25s ease,
-      color 0.25s ease,
-      border-color 0.25s ease;
-  }
-
-  .studio-seal svg {
-    width: 1.3rem;
-    height: 1.3rem;
-  }
-
-  .booking-category[data-active="true"] .studio-seal {
-    color: var(--theme-on-accent);
-    background: var(--theme-accent);
-    border-color: var(--theme-accent);
-    --icon-accent: #dbad7a;
   }
 
   /* Step 1 — treatment checklist */
@@ -2514,64 +2445,59 @@
       display: block;
     }
   }
-  /* Mobile tab bar — the only floating element on phones */
+  /* Phone bottom bar — the only floating element on phones: four places and Book as the ink cell */
   .tabbar {
-    display: flex;
-    align-items: stretch;
-    justify-content: space-around;
-    max-width: 420px;
-    margin-inline: auto;
-    padding: 0.35rem;
-    border-radius: var(--radius-full);
-    border: 1px solid var(--theme-line);
-    background: color-mix(in srgb, var(--theme-surface) 90%, transparent);
-    backdrop-filter: blur(16px) saturate(150%);
-    -webkit-backdrop-filter: blur(16px) saturate(150%);
-    box-shadow: var(--shadow-overlay);
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 50;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(5.5rem, 1.15fr);
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--theme-text);
+    background: var(--theme-bg);
   }
   .tabbar-item {
+    position: relative;
     display: flex;
-    flex: 1;
-    min-width: 0;
-    min-height: 50px;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.2rem;
-    border-radius: var(--radius-full);
+    min-width: 0;
+    height: 3.625rem;
     color: var(--theme-muted1);
+    font-family: var(--font-label);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
     transition: color var(--dur-ui) var(--ease);
+  }
+  html[lang="ka"] .tabbar-item {
+    font-size: 0.65625rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
   }
   .tabbar-item[data-active="true"] {
     color: var(--theme-text);
   }
-  .tabbar-label {
-    max-width: 100%;
-    overflow: hidden;
-    font-size: 0.625rem;
-    font-weight: 500;
-    line-height: 1;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-  .tabbar-icon {
-    position: relative;
-    display: inline-flex;
-  }
-  .tabbar-item[data-active="true"]:not([data-book="true"]) .tabbar-icon::after {
+  /* Where you are: a short ink rule on the bar's top edge */
+  .tabbar-item[data-active="true"]:not([data-book="true"])::before {
     content: "";
     position: absolute;
+    top: -1px;
     left: 50%;
-    top: -0.45rem;
-    width: 4px;
-    height: 4px;
-    border-radius: var(--radius-dot);
-    background: var(--theme-gold);
-    transform: translateX(-50%);
+    width: 1.5rem;
+    height: 3px;
+    margin-left: -0.75rem;
+    background: var(--theme-text);
   }
   .tabbar-item[data-book="true"] {
-    color: var(--theme-on-accent);
     background: var(--theme-accent);
+    color: var(--theme-on-accent);
+    font-size: 0.75rem;
+  }
+  html[lang="ka"] .tabbar-item[data-book="true"] {
+    font-size: 0.75rem;
   }
 
   /* Special offer line — between two hairlines under the hero, only when an offer is active.
@@ -2632,16 +2558,6 @@
     height: 2.25rem;
     margin-right: -0.625rem;
     color: var(--theme-muted1);
-  }
-
-  /* ---------- Shared section heading ---------- */
-  .section-head {
-    display: grid;
-    gap: 1rem;
-    margin-bottom: clamp(2rem, 1.5rem + 2.5vw, 4rem);
-  }
-  .section-title {
-    font-size: var(--text-display);
   }
 
   /* ---------- Marquee: the four services as one running line ---------- */
@@ -2884,7 +2800,8 @@
   }
   /* Reduced motion: the drawings stand still, fully drawn */
   @media (prefers-reduced-motion: reduce) {
-    .motif i {
+    .motif i,
+    .marquee-track {
       animation-name: none;
     }
   }
@@ -3082,131 +2999,128 @@
       linear-gradient(currentColor, currentColor) 0 100% / 0% 1px no-repeat,
       linear-gradient(rgba(242, 236, 228, 0.35), rgba(242, 236, 228, 0.35)) 0 100% / 100% 1px no-repeat;
   }
-  /* ---------- Footer: a quiet sign-off ---------- */
-  .site-footer {
-    overflow: hidden;
-    padding-top: var(--section-y);
+  /* ---------- Contact: the ink block that closes the page ---------- */
+  .contact {
+    margin-top: clamp(2.5rem, 5vw, 4.5rem);
+    /* Phones: room for the bottom bar (3.625rem) under the last line */
+    padding: 1.5rem 0 calc(5.125rem + env(safe-area-inset-bottom));
+    overflow: clip;
+  }
+  .dark .contact {
     border-top: 1px solid var(--theme-line);
   }
-  .footer-grid {
-    display: grid;
-    gap: 3rem;
-  }
-  @media (min-width: 1024px) {
-    .footer-grid {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr);
-      align-items: start;
-      gap: clamp(2.5rem, 4vw, 5rem);
+  @media (min-width: 768px) {
+    .contact {
+      padding-bottom: 1.875rem;
     }
   }
-  .footer-signoff {
-    display: grid;
-    gap: 1.25rem;
-  }
-  .footer-actions {
+  .contact-bar {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 1rem 1.75rem;
-    margin-top: 0.5rem;
-  }
-  .footer-info {
-    display: grid;
-    gap: 1.25rem;
-    margin: 0;
-  }
-  .footer-info dt {
-    margin-bottom: 0.2rem;
-    color: var(--theme-muted1);
-    font-size: 0.6875rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-  }
-  html[lang="ka"] .footer-info dt {
-    font-family: "BPG Nino Mtavruli", var(--font-text);
-    font-size: 0.75rem;
-    letter-spacing: 0.06em;
-  }
-  .footer-info dd {
-    margin: 0;
-    color: var(--theme-text);
-  }
-  .footer-info a {
-    text-decoration: underline;
-    text-decoration-color: var(--theme-line);
-    text-underline-offset: 0.3em;
-    text-decoration-thickness: 1px;
-    transition: text-decoration-color var(--dur-ui) var(--ease);
-  }
-  .footer-info a:hover {
-    text-decoration-color: var(--theme-text);
-  }
-  .footer-social {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.25rem;
-  }
-  /* A small locator, not a feature: the address link opens the full map */
-  .footer-map {
-    display: block;
-    width: 100%;
-    max-width: 320px;
-    overflow: hidden;
-    aspect-ratio: 2 / 1;
-    border: 1px solid var(--theme-line);
-    border-radius: var(--radius-s);
-    background: var(--theme-surface-muted);
-  }
-  .footer-map iframe {
-    width: 100%;
-    height: 100%;
-    border: 0;
-    pointer-events: none;
-    filter: grayscale(1) contrast(0.92);
-    opacity: 0.9;
-    transition:
-      filter var(--dur-reveal) var(--ease),
-      opacity var(--dur-reveal) var(--ease);
-  }
-  .footer-map:hover iframe {
-    filter: none;
-    opacity: 1;
-  }
-  .dark .footer-map iframe {
-    filter: grayscale(1) invert(0.9) contrast(0.85);
-  }
-  .footer-base {
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
     justify-content: space-between;
-    gap: 0.5rem 1.5rem;
-    margin-top: clamp(3rem, 2rem + 4vw, 6rem);
-    padding-top: 1.25rem;
-    color: var(--theme-muted1);
-    font-size: var(--text-small);
   }
-  /* Hairline spans the content column, not the gutters */
-  .footer-base::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    inset-inline: var(--gutter);
-    height: 1px;
-    background: var(--theme-line);
+  .contact-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-dot);
+    background: var(--theme-gold);
   }
-  .footer-wordmark {
+  .contact-main {
     display: flex;
-    justify-content: center;
-    margin-top: 1.5rem;
-    margin-bottom: -0.16em;
-    /* Sized to span the content width: the wordmark is ~7.2em wide */
-    font-size: min(12.6vw, 13.5rem);
-    line-height: 0.8;
-    user-select: none;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 2.5rem 6%;
+    padding-top: clamp(2.125rem, 5vw, 5rem);
   }
-  .footer-wordmark .wordmark {
-    color: var(--theme-text);
+  .contact-lead {
+    flex: 2 1 32.5rem;
+    min-width: 0;
+  }
+  .contact-phone {
+    display: block;
+    font-family: var(--font-display);
+    font-size: clamp(3.375rem, 8.6vw, 7.75rem);
+    font-variant-numeric: lining-nums;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .contact-phone i {
+    display: block;
+    color: var(--theme-muted1);
+    font-size: 0.45em;
+    line-height: 1.5;
+  }
+  .contact-phone span {
+    white-space: nowrap;
+  }
+  @media (min-width: 900px) {
+    .contact-phone i {
+      display: inline;
+      margin-right: 0.3em;
+    }
+  }
+  .contact-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 1.25rem 2rem;
+    margin: 1.75rem 0 0;
+    font-size: 1.0625rem;
+    line-height: 1.45;
+  }
+  .contact-facts dt {
+    margin-bottom: 0.375rem;
+    color: var(--theme-muted1);
+  }
+  .contact-facts dd {
+    margin: 0;
+  }
+  .contact-facts a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+  .contact-book {
+    margin-top: 2rem;
+  }
+  .contact-links {
+    flex: 1 1 18.75rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--theme-line);
+    font-family: var(--font-display);
+    font-size: clamp(1.875rem, 3vw, 2.125rem);
+    font-style: italic;
+  }
+  .contact-links a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.875rem 0;
+    border-bottom: 1px solid var(--theme-line);
+    transition: padding var(--dur-reveal) var(--ease);
+  }
+  .contact-links a:hover,
+  .contact-links a:focus-visible {
+    padding-left: 0.625rem;
+  }
+  .contact-marquee {
+    overflow: hidden;
+    margin-top: clamp(2.5rem, 5vw, 4.5rem);
+    white-space: nowrap;
+  }
+  .contact-marquee .marquee-track {
+    font-size: clamp(9.375rem, 21vw, 18.75rem);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    animation-duration: 40s;
+  }
+  .contact-base {
+    margin-top: 1.375rem;
+    color: var(--theme-muted1);
   }
 
   /* ---------- Prices: a menu in columns ---------- */
@@ -3574,24 +3488,6 @@
 }
 .motion .menu-rows > li:not([data-revealed]) .menu-row-leader {
   transform: translateY(-0.3em) scaleX(0);
-}
-
-/* Finale: the big footer wordmark rises word by word as the page ends */
-.motion .footer-wordmark[data-reveal] {
-  clip-path: polygon(-10% -100%, 110% -100%, 110% 100%, -10% 100%);
-}
-.motion .footer-wordmark[data-reveal] .wordmark > span {
-  display: inline-block;
-  transition: transform 1300ms var(--ease);
-}
-.motion .footer-wordmark[data-reveal] .wordmark > span:nth-child(2) {
-  transition-delay: 110ms;
-}
-.motion .footer-wordmark[data-reveal] .wordmark > span:nth-child(3) {
-  transition-delay: 220ms;
-}
-.motion .footer-wordmark[data-reveal]:not([data-revealed]) .wordmark > span {
-  transform: translateY(105%);
 }
 
 /* Hero: as you scroll away, the figure sinks back behind its hairline (browsers with scroll timelines) */

@@ -167,9 +167,8 @@ handle are round: `--radius-dot: 999px`. The admin keeps shadcn's own `--radius`
 
 ## 6. Components
 
-> Being rebuilt section by section (spec milestones 2–6). A component below still
-> describes the earlier layout until its milestone lands; colours, type and shape above
-> already apply everywhere.
+Page order: header, hero, offer line (when active), booking list, marquee, services blocks,
+gallery, prices, contact. On phones the bottom bar floats over all of it.
 
 ### Header
 One sticky row of labels on the page ground; an ink hairline appears after 24px of scroll.
@@ -194,9 +193,11 @@ figure standing between them, letters and figure ending on one ink hairline.
 - On load the letters and the figure rise from behind the hairline and the hairline draws;
   on scroll the figure sinks back behind it.
 
-### Mobile bottom tab bar
-The only floating element on phones: Home · Services · Gallery · **Book** · Contact.
-"Book" opens the booking sheet. No other floating buttons on mobile.
+### Phone bottom bar
+The only floating element on phones: a flat bar on the bottom edge under one ink hairline.
+Home · Services · Gallery · Contact as small caps labels, then **Book** as the ink cell at
+the end. A short ink rule on the top edge marks where you are. "Book" opens the booking
+sheet. No other floating buttons on mobile.
 
 ### Buttons
 - **Primary**: ink rectangle (`--theme-accent`), 52px tall, 15px medium text. One per screen.
@@ -262,10 +263,12 @@ hairlines. Phones: a strip to swipe (scroll snap). From 900px: a row of frames, 
 one set lower. Category filter as text tabs. Lightbox with keyboard and swipe, and a link
 that books that service.
 
-### Footer
-Big quiet sign-off: address, hours, phone, WhatsApp, Instagram, small map.
-Large wordmark at the bottom edge. Contact details come from the admin
-(პარამეტრები → სტუდიის ინფორმაცია); the map iframe mounts only when scrolled near.
+### Contact (the page's last block)
+An ink block. The phone number is the headline (dial code small and italic, the number in
+the display face); under it address (opens the map), hours, email and the Book button.
+Beside it WhatsApp, Instagram and Facebook as large italic links between hairlines. Then
+the name as one running line and "© 2026 THE MR Studio". Contact details come from the
+admin (პარამეტრები → სტუდიის ინფორმაცია). There is no embedded map: the address links to it.
 
 ### Offer line
 Between two ink hairlines directly under the hero, only when an offer is active: the

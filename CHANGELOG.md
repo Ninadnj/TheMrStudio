@@ -36,6 +36,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   giant outline numerals (a strip to swipe on phones); the price list is columns of groups
   with dotted leaders and the price as a numeral. Filter, search, photo viewer and booking
   from a price row work as before.
+- Bold editorial redesign, step 6 of 6: contact is an ink block with the phone number as the
+  headline and the name as a running line; the phone bottom bar is a flat bar of labels with
+  Book as the ink cell. The embedded Google map is gone (the address opens the map). Style
+  rules and the icon file that nothing uses any more are removed.
 - Home page design (mockup D, chosen by Nina): editorial hero with the name stacked large
   beside the illustration (sharp at its own size); desktop services as three tall photo
   panels with starting prices computed from the price menu.

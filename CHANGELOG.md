@@ -29,6 +29,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   sheet keeps every step, field and rule and wears the new look (numbered rows, hairline date
   and time cells, underlined fields, the confirmation as an ink card). The hero's Book button
   and the old booking section at the bottom of the page are replaced by this list.
+- Bold editorial redesign, step 4 of 6: services are three blocks (ink, sand, ink) with the
+  starting price as a giant numeral read from the price menu, and a running line of the four
+  service names above them. The service photos and seals in this section are gone.
 - Home page design (mockup D, chosen by Nina): editorial hero with the name stacked large
   beside the illustration (sharp at its own size); desktop services as three tall photo
   panels with starting prices computed from the price menu.

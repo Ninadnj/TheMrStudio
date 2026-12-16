@@ -40,8 +40,10 @@ deployed until Nina runs `/deploy-mr-studio`.
      in-memory server at 375px in Georgian: POST /api/bookings 201, validation messages and
      confirmation card shown; sheet also opened at 1280px, English, dark). The booking sheet's
      new look is an override block in `index.css`; the superseded older rules go in step 6.
-  4. Services blocks + marquee: next.
-  5. Gallery + price list.
+  4. Services blocks + marquee: **done** (numerals 5 / 10 / 100 read from the in-memory price
+     menu; phone stacking and desktop columns checked, light and dark, KA and EN; a block
+     scrolls to its price group).
+  5. Gallery + price list: next.
   6. Contact/footer, bottom bar, old CSS removal, `make check`.
   Mockup: https://claude.ai/artifact/Cd6dYytiMRBggT3YUzgBSZ (private canvas).
   Local admin check needs `ADMIN_PASSWORD` in the environment (in-memory server has no admin otherwise).

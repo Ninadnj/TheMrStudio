@@ -1,14 +1,8 @@
-import type { GalleryImage } from "@shared/schema";
 import { ArrowRight } from "lucide-react";
-import { type ReactNode, useMemo } from "react";
-import { BeamIcon, DropIcon, PolishIcon } from "@/components/StudioIcons";
-import { useGalleryImages } from "@/hooks/use-gallery";
 import { hapticTap } from "@/lib/haptics";
 import { useLang } from "@/lib/i18n";
 import { scrollBehavior } from "@/lib/motion";
-import { stagger } from "@/lib/reveal";
-import { type BookingCategory, type MenuGroup, serviceStats, usePriceMenu } from "@/lib/serviceMenu";
-import { isVideoUrl } from "@/lib/videoUtils";
+import { type BookingCategory, bookingCategories, type MenuGroup, serviceStats, usePriceMenu } from "@/lib/serviceMenu";
 
 type Category = {
   id: string;
@@ -18,8 +12,10 @@ type Category = {
   subtitleEn: string;
   /** Bookable services in this category — its treatments are counted and its menu group is the scroll target. */
   bookings: BookingCategory[];
-  matchKeywords: string[];
-  icon: ReactNode;
+  /** The small line drawing that moves in the block's corner (full class name, so Tailwind keeps its rules). */
+  motif: "motif-nails" | "motif-beam" | "motif-ripple";
+  /** Ink blocks at the ends, the sand block in the middle. */
+  tone: "ink" | "sand";
 };
 
 const categories: Category[] = [
@@ -30,8 +26,8 @@ const categories: Category[] = [
     subtitleKa: "მანიკური · პედიკური",
     subtitleEn: "Manicure · Pedicure",
     bookings: ["Manicure", "Pedicure"],
-    matchKeywords: ["nail", "manicure", "pedicure", "gel", "ფრჩხ", "მანიკ", "პედიკ"],
-    icon: <PolishIcon />,
+    motif: "motif-nails",
+    tone: "ink",
   },
   {
     id: "laser",
@@ -40,8 +36,8 @@ const categories: Category[] = [
     subtitleKa: "ეპილაცია",
     subtitleEn: "Hair removal",
     bookings: ["Epilation"],
-    matchKeywords: ["laser", "epilation", "ლაზერ", "ეპილ"],
-    icon: <BeamIcon />,
+    motif: "motif-beam",
+    tone: "sand",
   },
   {
     id: "cosmetology",
@@ -50,10 +46,12 @@ const categories: Category[] = [
     subtitleKa: "კოსმეტოლოგია",
     subtitleEn: "Cosmetology",
     bookings: ["Cosmetology"],
-    matchKeywords: ["cosmet", "skin", "face", "filler", "botox", "კოსმეტ", "ესთეტ", "სახ"],
-    icon: <DropIcon />,
+    motif: "motif-ripple",
+    tone: "ink",
   },
 ];
+
+const MOTIF_LINES: Record<Category["motif"], number> = { "motif-nails": 4, "motif-beam": 3, "motif-ripple": 3 };
 
 const inCategory = (cat: Category) => (item: { booking: string }) =>
   cat.bookings.includes(item.booking as BookingCategory);
@@ -64,49 +62,91 @@ function showInMenu(menu: MenuGroup[], cat: Category) {
   target?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
 }
 
-function Media({ image, alt }: { image: GalleryImage; alt: string }) {
-  return isVideoUrl(image.imageUrl) ? (
-    <video src={image.imageUrl} autoPlay loop muted playsInline aria-hidden className="h-full w-full object-cover" />
-  ) : (
-    <img src={image.imageUrl} alt={alt} loading="lazy" decoding="async" className="h-full w-full object-cover" />
-  );
-}
-
 export default function Services() {
-  const { t } = useLang();
-  const { data: galleryImages } = useGalleryImages();
+  const { t, lang } = useLang();
   const { menu } = usePriceMenu();
 
-  const imageByCategory = useMemo(() => {
-    const map = new Map<string, GalleryImage>();
-    for (const cat of categories) {
-      const match = galleryImages.find((img) =>
-        cat.matchKeywords.some((kw) => img.category.toLowerCase().includes(kw.toLowerCase())),
-      );
-      if (match) map.set(cat.id, match);
-    }
-    return map;
-  }, [galleryImages]);
-
-  const statsFor = (cat: Category) => serviceStats(menu, cat.bookings);
-  const fromLabel = (from: number | null) => (from === null ? null : t(`${from} ₾-დან`, `from ${from} ₾`));
+  const names = bookingCategories.map((c) => (lang === "ka" ? c.labelKa : c.labelEn));
 
   return (
-    <section id="services" className="section scroll-mt-20 md:scroll-mt-24" aria-labelledby="services-title">
-      <div className="shell">
-        <div className="section-head services-head">
-          <div className="section-head">
-            <p className="eyebrow" data-reveal="rise">
-              {t("სტუდია", "The studio")}
-            </p>
-            <h2 id="services-title" className="display section-title" data-reveal="mask">
-              <span>{t("სერვისები", "Services")}</span>
-            </h2>
-          </div>
+    <>
+      {/* The four services as one running line; decoration only (the list above and the blocks below say it) */}
+      <div className="marquee" aria-hidden>
+        <div className="marquee-track">
+          {[0, 1].flatMap((round) =>
+            names.map((name, i) => (
+              <span key={`${round}-${name}`} data-outline={i % 2 === 1 || undefined}>
+                {name}
+              </span>
+            )),
+          )}
+        </div>
+      </div>
+
+      <section id="services" className="services" aria-labelledby="services-title">
+        <h2 id="services-title" className="sr-only">
+          {t("სერვისები", "Services")}
+        </h2>
+
+        {/* Three blocks: name, starting price as a numeral, what it covers. A block opens its prices. */}
+        <ol className="service-blocks">
+          {categories.map((cat, i) => {
+            const { count, from } = serviceStats(menu, cat.bookings);
+            return (
+              <li
+                key={cat.id}
+                className={cat.tone === "sand" ? "service-block service-block-sand" : "service-block ink-block"}
+              >
+                <button
+                  type="button"
+                  className="service-block-button"
+                  onClick={() => {
+                    hapticTap();
+                    showInMenu(menu, cat);
+                  }}
+                  data-testid={`service-card-${cat.id}`}
+                >
+                  <span className="service-block-head">
+                    <span className="service-block-title">{t(cat.titleKa, cat.titleEn)}</span>
+                    <span className="label label-latin" aria-hidden>
+                      0{i + 1} / 0{categories.length}
+                    </span>
+                  </span>
+                  <span className="service-block-figure">
+                    {from !== null && (
+                      <>
+                        <span className="sr-only">{t(`${from} ₾-დან`, `from ${from} ₾`)}</span>
+                        <span className="service-block-number" aria-hidden>
+                          {from}
+                        </span>
+                        <span className="label service-block-from" aria-hidden>
+                          {t("₾-დან", "₾ · from")}
+                        </span>
+                      </>
+                    )}
+                  </span>
+                  <span className="service-block-foot">
+                    <span className="label">
+                      {t(cat.subtitleKa, cat.subtitleEn)} · {count} {t("პროცედურა", "treatments")}
+                    </span>
+                    <span className={`motif ${cat.motif}`} aria-hidden>
+                      {Array.from({ length: MOTIF_LINES[cat.motif] }, (_, n) => (
+                        // biome-ignore lint/suspicious/noArrayIndexKey: identical decorative strokes that never reorder
+                        <i key={n} />
+                      ))}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+
+        <div className="services-foot edge">
           {/* biome-ignore lint/a11y/useValidAnchor: a real in-page link (works without JS); the handler only smooths the scroll */}
           <a
             href="#prices"
-            className="link-line services-all-prices"
+            className="link-line"
             onClick={(e) => {
               e.preventDefault();
               hapticTap();
@@ -118,82 +158,7 @@ export default function Services() {
             <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
           </a>
         </div>
-
-        {/* Desktop: three tall panels — photo (or the framed seal), number, name, starting price */}
-        <ol className="service-panels">
-          {categories.map((cat, i) => {
-            const image = imageByCategory.get(cat.id);
-            const { count, from } = statsFor(cat);
-            return (
-              <li key={cat.id} data-reveal="rise" style={stagger(i)}>
-                <button
-                  type="button"
-                  className="service-panel"
-                  data-photo={!!image || undefined}
-                  onClick={() => {
-                    hapticTap();
-                    showInMenu(menu, cat);
-                  }}
-                  data-testid={`service-card-${cat.id}`}
-                >
-                  <span className="service-panel-media" aria-hidden>
-                    {image ? (
-                      <Media image={image} alt="" />
-                    ) : (
-                      <span className="studio-seal service-panel-seal">{cat.icon}</span>
-                    )}
-                  </span>
-                  <span className="service-panel-head">
-                    <span className="service-panel-num">0{i + 1}</span>
-                    <span className="service-panel-title display">{t(cat.titleKa, cat.titleEn)}</span>
-                    {from !== null && <span className="service-panel-price">{fromLabel(from)}</span>}
-                  </span>
-                  <span className="service-panel-meta">
-                    {t(cat.subtitleKa, cat.subtitleEn)} · {count} {t("პროცედურა", "treatments")}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-
-        {/* Phones and tablets: full-width tiles with the title over the photo */}
-        <div className="service-tiles">
-          {categories.map((cat, i) => {
-            const image = imageByCategory.get(cat.id);
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                className="service-tile press-tap"
-                data-reveal="unveil"
-                style={stagger(i)}
-                data-photo={!!image || undefined}
-                onClick={() => {
-                  hapticTap();
-                  showInMenu(menu, cat);
-                }}
-                data-testid={`service-tile-${cat.id}`}
-              >
-                <span className="service-tile-media" aria-hidden>
-                  {image ? (
-                    <Media image={image} alt="" />
-                  ) : (
-                    <span className="studio-seal service-tile-seal">{cat.icon}</span>
-                  )}
-                </span>
-                <span className="service-tile-text">
-                  <span className="service-tile-num">0{i + 1}</span>
-                  <span className="service-tile-title display">{t(cat.titleKa, cat.titleEn)}</span>
-                  <span className="service-tile-meta">
-                    {t(cat.subtitleKa, cat.subtitleEn)} · {statsFor(cat).count} {t("პროცედურა", "treatments")}
-                  </span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }

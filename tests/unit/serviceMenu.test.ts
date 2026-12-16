@@ -131,4 +131,13 @@ describe("serviceStats (services panels: count and starting price)", () => {
     expect(serviceStats([], ["Manicure"])).toEqual({ count: 0, from: null });
     expect(serviceStats(pricedMenu, ["Cosmetology"])).toEqual({ count: 0, from: null });
   });
+
+  it("ignores empty groups and does not depend on how a group is named", () => {
+    const georgian: MenuGroup[] = [
+      { ...menu[0], id: "ცარიელი", titleKa: "ახალი ჯგუფი", titleEn: "", shortKa: "", shortEn: "", items: [] },
+      { ...menu[0], id: "კოსმ", titleKa: "კოსმეტოლოგია · ესთეტიკა", items: [priced("ბოტოქსი", "Cosmetology", 100)] },
+    ];
+    expect(serviceStats(georgian, ["Cosmetology"])).toEqual({ count: 1, from: 100 });
+    expect(serviceStats(georgian, [])).toEqual({ count: 0, from: null });
+  });
 });

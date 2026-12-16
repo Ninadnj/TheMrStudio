@@ -235,14 +235,20 @@ Search is a minimal underline input. Each row has a quiet "Book" affordance.
 The owner edits groups, treatments, prices and durations in the admin (ფასები);
 the list, the services index and the booking sheet all read `/api/price-menu`.
 
-### Services (index)
-Desktop: three tall 3:4 panels under a heading with a hairline and an "All prices" link.
-Each panel: the photo, then gold numeral, name and starting price ("5 ₾-დან", the lowest
-price of its treatments in the owner's menu), then subtitle and treatment count. Photos
-scale to 1.03 on hover. Mobile/tablet: full-width image tiles, title over image.
-A tile takes the first gallery photo of its category. Until one exists it is a card, not
-an empty frame: linen ground, gold hairline inset 10px, the service seal top-right as a
-monogram, text block in the same place as on photo tiles.
+### Marquee
+One running line of the four service names in the display face, every second name as an
+outline. Decoration only (`aria-hidden`); it pauses on hover and stands still under reduced
+motion.
+
+### Services (three blocks)
+Three blocks: ink, sand, ink. Each: the name in caps and "01 / 03", a hairline, the starting
+price as a giant numeral with "₾-დან", then what it covers and the number of treatments, and
+a small moving line drawing (nails, beams, ripples). Numbers come from the owner's price menu
+(`serviceStats`), never typed into the page. A block opens its part of the price list.
+- Phones: the blocks are pages that stack over each other under the header (sticky).
+- From 900px: three columns; each block opens upwards as it scrolls in.
+- The line-drawing class names are written out in full in `Services.tsx`: Tailwind drops
+  rules whose class names it cannot find in the source.
 
 ### Gallery
 Strict grid with consistent ratios (4:5), category filter as text tabs with an animated

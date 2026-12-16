@@ -6,7 +6,7 @@
 export function signConsole() {
   console.log(
     "%cTHE MR Studio%c\n\nDesigned and built by Nina DNJ, Paris.\nhttps://ninadnj.github.io/Portfolio_2026/",
-    "font: italic 28px Georgia, 'Times New Roman', serif; color: #A8875A; padding: 6px 0;",
+    "font: italic 28px Georgia, 'Times New Roman', serif; color: #976F4B; padding: 6px 0;",
     "font: 13px/1.7 -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;",
   );
 }

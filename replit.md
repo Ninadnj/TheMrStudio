@@ -20,7 +20,7 @@ Drizzle ORM manages type-safe database operations and schema, employing a schema
 ### UI/UX Decisions
 Design rules, tokens and component specs live in `design_guidelines.md` — that file is the single source of truth; tokens are implemented in `client/src/index.css`.
 
-In short: quiet editorial luxury (references: Aesop, The Row, Byredo). Palette of ivory, porcelain, linen, espresso and ink with champagne and a little gold used like jewellery; espresso night in dark mode. Typography pairs Instrument Serif and BPG Nino Mtavruli for display with Geist and Noto Sans Georgian for text, all self-hosted; Georgian body text is never all caps. Desktop uses an editorial 12-column layout; mobile is app-like with a bottom tab bar as the only floating element. Booking runs in a bottom sheet on phones and a two-column panel on desktop, ending in an "invitation card" confirmation. Motion uses one easing (cubic-bezier(0.22, 1, 0.36, 1)), opacity-and-rise or mask reveals only, and honours prefers-reduced-motion. Georgian is the primary language; every string goes through `t(ka, en)`.
+In short: bold editorial (reference: the Nueno editorial on Awwwards). Giant Bodoni Moda letters with the studio's illustrated figure between them, a palette sampled from that illustration (cream, ink, brown, sand), square corners, hairlines, booking first. Dark mode is ink with cream type.
 
 ### Feature Specifications
 - **Multi-Staff Booking System**: Allows clients to select services and staff, with smart filtering and an admin approval workflow. Supports Google Calendar integration for real-time availability and event creation.
@@ -41,6 +41,6 @@ In short: quiet editorial luxury (references: Aesop, The Row, Byredo). Palette o
 - **Form Handling**: react-hook-form, zod, @hookform/resolvers.
 - **Utilities**: date-fns, clsx, lucide-react, nanoid.
 - **Development Tools**: tsx, esbuild, @replit/vite-plugin-***.
-- **Fonts**: Self-hosted in `client/public/fonts` — Instrument Serif, Geist, Noto Sans Georgian, BPG Nino Mtavruli.
+- **Fonts**: Self-hosted in `client/public/fonts` — Bodoni Moda, Noto Serif Georgian, Geist, Noto Sans Georgian, BPG Nino Mtavruli.
 - **AI Integration**: @google/genai (Google Gemini AI SDK).
 - **External Services**: Neon Database, Google Gemini AI (requires `GEMINI_API_KEY`), Replit App Storage (Google Cloud Storage), Uppy (@uppy/core, @uppy/react, @uppy/dashboard, @uppy/aws-s3).

@@ -14,6 +14,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   zod-validation-error 5.0.0); @google/genai 1.52.0.
 
 ### Changed
+- Bold editorial redesign, step 1 of 6 (`docs/specs/bold-editorial-redesign.md`): the palette
+  is now sampled from the hero illustration (cream `#F2ECE4`, ink `#17191B`, brown `#976F4B`,
+  sand `#DCC7AE`; dark mode is ink with cream type), display type is Bodoni Moda + Noto Serif
+  Georgian (self-hosted; Instrument Serif removed), and the public site has square corners.
+  New tests keep every text pairing at AA contrast, the admin's colour mirrors in step, every
+  font file present, and Georgian upright.
 - Home page design (mockup D, chosen by Nina): editorial hero with the name stacked large
   beside the illustration (sharp at its own size); desktop services as three tall photo
   panels with starting prices computed from the price menu.

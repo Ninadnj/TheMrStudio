@@ -45,24 +45,35 @@
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* Display: Bodoni Moda (Latin letters and numerals; variable weight + optical size) and
+   Noto Serif Georgian (Georgian headings). Both SIL Open Font License, from Google Fonts. */
 @font-face {
-  font-family: "Instrument Serif";
+  font-family: "Bodoni Moda";
   font-style: italic;
-  font-weight: 400;
+  font-weight: 400 900;
   font-display: swap;
-  src: url("/fonts/instrument-serif-italic-latin.woff2") format("woff2");
+  src: url("/fonts/bodoni-moda-italic-latin.woff2") format("woff2");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: "Instrument Serif";
+  font-family: "Bodoni Moda";
   font-style: normal;
-  font-weight: 400;
+  font-weight: 400 900;
   font-display: swap;
-  src: url("/fonts/instrument-serif-latin.woff2") format("woff2");
+  src: url("/fonts/bodoni-moda-latin.woff2") format("woff2");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Noto Serif Georgian";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/noto-serif-georgian-georgian.woff2") format("woff2");
+  unicode-range: U+0589, U+10A0-10FF, U+1C90-1CBA, U+1CBD-1CBF, U+205A, U+2D00-2D2F, U+2E31;
 }
 
 @font-face {
@@ -86,11 +97,14 @@
 
 /* ==========================================================================
    Design tokens — see design_guidelines.md (single source of truth).
-   Ivory, porcelain, linen, espresso, ink; champagne + gold as jewellery.
+   Every colour is sampled from the studio's hero illustration: its cream ground, the
+   jacket's black, the lapel's brown, the coat's sand, the face's camel.
    ========================================================================== */
 :root {
   /* Type families. Georgian glyphs fall through to the Georgian faces. */
-  --font-display: "Instrument Serif", "BPG Nino Mtavruli", Georgia, serif;
+  --font-display: "Bodoni Moda", "Noto Serif Georgian", Georgia, serif;
+  /* Small caps labels and service names: Geist for Latin, BPG Nino Mtavruli for Georgian */
+  --font-label: "Geist", "BPG Nino Mtavruli", "Noto Sans Georgian", system-ui, sans-serif;
   --font-text: "Geist", "Noto Sans Georgian", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
@@ -103,19 +117,22 @@
   --text-eyebrow: 0.75rem;
 
   /* Colour */
-  --theme-bg: #f5f1eb;
-  --theme-surface: #fdfbf8;
-  --theme-surface-muted: #ece6dd;
-  --theme-text: #1f1a17;
-  --theme-muted1: #6b625a;
-  --theme-muted2: #a69b90;
-  --theme-line: #e0d7cb;
-  --theme-accent: #2b2420;
-  --theme-accent-hover: #17120f;
-  --theme-on-accent: #faf6f0;
-  --theme-champagne: #e3d3bc;
-  --theme-gold: #a8875a;
-  --theme-gold-text: #7d603a;
+  --theme-bg: #f2ece4;
+  --theme-surface: #f8f5ef;
+  --theme-surface-muted: #e7dfd3;
+  --theme-text: #17191b;
+  --theme-muted1: #655e56;
+  --theme-muted2: #a39a8e;
+  --theme-line: #d8cec0;
+  --theme-accent: #17191b;
+  --theme-accent-hover: #2a2c2f;
+  --theme-on-accent: #f2ece4;
+  --theme-champagne: #dcc7ae;
+  --theme-gold: #976f4b;
+  --theme-gold-text: #7a5837;
+  --theme-sand: #dcc7ae;
+  --theme-on-sand: #17191b;
+  --theme-camel: #dbad7a;
   --theme-danger: #a4462a;
   --icon-accent: var(--theme-gold);
 
@@ -125,13 +142,15 @@
   --content-max: 1320px;
 
   /* Shape */
-  --radius-xs: 2px;
-  --radius-s: 8px;
-  --radius-m: 16px;
-  --radius-full: 999px;
+  /* The public site has square corners. Only true dots and the sheet handle are round. */
+  --radius-xs: 0px;
+  --radius-s: 0px;
+  --radius-m: 0px;
+  --radius-full: 0px;
+  --radius-dot: 999px;
 
   /* Elevation — overlays only; content separates by space and hairlines */
-  --shadow-overlay: 0 1px 2px rgba(31, 26, 23, 0.06), 0 30px 80px -40px rgba(31, 26, 23, 0.45);
+  --shadow-overlay: 0 1px 2px rgba(23, 25, 27, 0.06), 0 30px 80px -40px rgba(23, 25, 27, 0.45);
 
   /* Motion */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -139,82 +158,85 @@
   --dur-reveal: 700ms;
 
   /* shadcn (admin + Radix primitives) — mirrors the palette above */
-  --background: 36 38% 94%;
-  --foreground: 22 15% 11%;
-  --card: 36 50% 99%;
-  --card-foreground: 22 15% 11%;
-  --card-border: 34 25% 84%;
-  --popover: 36 50% 99%;
-  --popover-foreground: 22 15% 11%;
-  --popover-border: 34 25% 84%;
-  --primary: 22 15% 15%;
-  --primary-foreground: 36 50% 96%;
-  --primary-border: hsl(22 15% 10%);
-  --secondary: 35 30% 51%;
-  --secondary-foreground: 36 50% 98%;
-  --secondary-border: hsl(35 30% 42%);
-  --muted: 36 27% 90%;
-  --muted-foreground: 28 9% 39%;
-  --muted-border: hsl(34 25% 84%);
-  --accent: 34 29% 86%;
-  --accent-foreground: 22 15% 11%;
-  --accent-border: hsl(34 22% 74%);
+  --background: 34 35% 92%;
+  --foreground: 210 8% 10%;
+  --card: 40 39% 95%;
+  --card-foreground: 210 8% 10%;
+  --card-border: 35 24% 80%;
+  --popover: 40 39% 95%;
+  --popover-foreground: 210 8% 10%;
+  --popover-border: 35 24% 80%;
+  --primary: 210 8% 10%;
+  --primary-foreground: 34 35% 92%;
+  --primary-border: hsl(210 8% 6%);
+  --secondary: 28 34% 44%;
+  --secondary-foreground: 40 39% 97%;
+  --secondary-border: hsl(28 34% 36%);
+  --muted: 36 29% 87%;
+  --muted-foreground: 32 8% 37%;
+  --muted-border: hsl(35 24% 80%);
+  --accent: 33 40% 77%;
+  --accent-foreground: 210 8% 10%;
+  --accent-border: hsl(33 30% 66%);
   --destructive: 14 59% 40%;
   --destructive-foreground: 0 0% 100%;
   --destructive-border: hsl(14 59% 33%);
-  --border: 34 25% 84%;
-  --input: 34 25% 84%;
-  --ring: 35 30% 51%;
-  --button-outline: hsl(34 20% 72%);
+  --border: 35 24% 80%;
+  --input: 35 24% 80%;
+  --ring: 28 34% 44%;
+  --button-outline: hsl(35 20% 68%);
   --radius: 0.5rem;
 }
 
-/* Dark mode: espresso night, ivory type, warm gold detail. */
+/* Dark mode: the jacket's black as the page, the illustration's cream as type, camel detail. */
 .dark {
-  --theme-bg: #141110;
-  --theme-surface: #1c1816;
-  --theme-surface-muted: #26211e;
-  --theme-text: #f3ece2;
-  --theme-muted1: #cbbfb1;
-  --theme-muted2: #8c8075;
-  --theme-line: #3a322c;
-  --theme-accent: #eadfcf;
-  --theme-accent-hover: #f7efe3;
-  --theme-on-accent: #1a1512;
-  --theme-champagne: #d9c3a3;
-  --theme-gold: #c4a273;
-  --theme-gold-text: #cdae80;
+  --theme-bg: #17191b;
+  --theme-surface: #1f2124;
+  --theme-surface-muted: #292b2e;
+  --theme-text: #f2ece4;
+  --theme-muted1: #cbc4b8;
+  --theme-muted2: #8d877e;
+  --theme-line: #3a3c40;
+  --theme-accent: #f2ece4;
+  --theme-accent-hover: #fffaf3;
+  --theme-on-accent: #17191b;
+  --theme-champagne: #dcc7ae;
+  --theme-gold: #dbad7a;
+  --theme-gold-text: #dbad7a;
+  --theme-sand: #dcc7ae;
+  --theme-on-sand: #17191b;
+  --theme-camel: #dbad7a;
   --theme-danger: #f2a07b;
 
   --shadow-overlay: 0 1px 2px rgba(0, 0, 0, 0.3), 0 30px 80px -40px rgba(0, 0, 0, 0.7);
 
-  --background: 15 11% 7%;
-  --foreground: 35 41% 92%;
-  --card: 20 12% 10%;
-  --card-foreground: 35 41% 92%;
-  --card-border: 26 14% 20%;
-  --popover: 20 12% 10%;
-  --popover-foreground: 35 41% 92%;
-  --popover-border: 26 14% 20%;
-  --primary: 36 41% 86%;
-  --primary-foreground: 22 18% 9%;
-  --primary-border: hsl(36 30% 74%);
-  --secondary: 35 41% 61%;
-  --secondary-foreground: 15 11% 7%;
-  --secondary-border: hsl(35 32% 50%);
-  --muted: 22 12% 13%;
-  --muted-foreground: 32 18% 75%;
-  --muted-border: hsl(26 14% 20%);
-  --accent: 22 12% 16%;
-  --accent-foreground: 35 41% 92%;
-  --accent-border: hsl(26 14% 26%);
-  --destructive: 18 82% 71%;
-  --destructive-foreground: 15 11% 7%;
-  --destructive-border: hsl(18 60% 60%);
-  --border: 26 14% 20%;
-  --input: 26 14% 20%;
-  --ring: 35 41% 61%;
-  --button-outline: hsl(26 14% 28%);
+  --background: 210 8% 10%;
+  --foreground: 34 35% 92%;
+  --card: 216 7% 13%;
+  --card-foreground: 34 35% 92%;
+  --card-border: 220 5% 24%;
+  --popover: 216 7% 13%;
+  --popover-foreground: 34 35% 92%;
+  --popover-border: 220 5% 24%;
+  --primary: 34 35% 92%;
+  --primary-foreground: 210 8% 10%;
+  --primary-border: hsl(34 25% 80%);
+  --secondary: 32 57% 67%;
+  --secondary-foreground: 210 8% 10%;
+  --secondary-border: hsl(32 45% 56%);
+  --muted: 216 6% 17%;
+  --muted-foreground: 38 15% 76%;
+  --muted-border: hsl(220 5% 24%);
+  --accent: 216 6% 20%;
+  --accent-foreground: 34 35% 92%;
+  --accent-border: hsl(220 5% 30%);
+  --destructive: 19 82% 72%;
+  --destructive-foreground: 210 8% 10%;
+  --destructive-border: hsl(19 60% 60%);
+  --border: 220 5% 24%;
+  --input: 220 5% 24%;
+  --ring: 32 57% 67%;
+  --button-outline: hsl(220 5% 32%);
 }
 
 @layer base {
@@ -224,6 +246,8 @@
 
   html {
     -webkit-text-size-adjust: 100%;
+    /* Georgian has no italic: never let the browser fake a slant (design_guidelines.md §3) */
+    font-synthesis-style: none;
   }
 
   body {
@@ -460,7 +484,7 @@
   }
   .wordmark-studio {
     margin-left: -0.08em;
-    font-family: "Instrument Serif", Georgia, serif;
+    font-family: var(--font-display);
     font-style: italic;
     font-weight: 400;
     font-size: 1.12em;
@@ -808,7 +832,7 @@
   }
   .booking-stepper-num {
     flex-shrink: 0;
-    font-family: "Instrument Serif", Georgia, serif;
+    font-family: var(--font-display);
     font-style: italic;
     font-size: 1.05rem;
     line-height: 1;
@@ -901,7 +925,7 @@
     color: var(--theme-on-accent);
     background: var(--theme-accent);
     border-color: var(--theme-accent);
-    --icon-accent: #d8be8c;
+    --icon-accent: #dbad7a;
   }
 
   /* Step 1 — treatment checklist */
@@ -1301,7 +1325,7 @@
     position: fixed;
     inset: 0;
     z-index: 90;
-    background: color-mix(in srgb, #140f0c 40%, transparent);
+    background: color-mix(in srgb, #17191b 40%, transparent);
     backdrop-filter: blur(6px) saturate(120%);
     -webkit-backdrop-filter: blur(6px) saturate(120%);
   }
@@ -1347,7 +1371,7 @@
     height: 94dvh;
     border-radius: var(--radius-m) var(--radius-m) 0 0;
     border-top: 1px solid color-mix(in srgb, var(--theme-line) 80%, transparent);
-    box-shadow: 0 -24px 60px -30px rgba(31, 26, 23, 0.45);
+    box-shadow: 0 -24px 60px -30px rgba(23, 25, 27, 0.45);
   }
 
   /* Keyboard open on a small phone: drop the step indicator so the field being typed in has room */
@@ -1488,7 +1512,7 @@
     width: 2.6rem;
     height: 4px;
     margin: 0 auto 0.9rem;
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-dot);
     background: color-mix(in srgb, var(--theme-muted2) 60%, transparent);
   }
 
@@ -1625,7 +1649,7 @@
   .booking-intro-num {
     flex-shrink: 0;
     width: 2.25rem;
-    font-family: "Instrument Serif", Georgia, serif;
+    font-family: var(--font-display);
     font-style: italic;
     font-size: 1.75rem;
     line-height: 1;
@@ -1791,7 +1815,7 @@
     top: 0.7em;
     width: 5px;
     height: 5px;
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-dot);
     background: var(--theme-gold);
   }
   .invitation-aftercare p:last-child {
@@ -2070,7 +2094,7 @@
     top: -0.45rem;
     width: 4px;
     height: 4px;
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-dot);
     background: var(--theme-gold);
     transform: translateX(-50%);
   }
@@ -2121,7 +2145,7 @@
     width: 0.5rem;
     height: 0.5rem;
     margin: 0 0.25rem 0 0.35rem;
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-dot);
     background: var(--theme-gold);
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--theme-gold) 22%, transparent);
   }
@@ -2225,7 +2249,7 @@
     gap: 0.9rem;
   }
   .service-panel-num {
-    font-family: "Instrument Serif", Georgia, serif;
+    font-family: var(--font-display);
     font-style: italic;
     font-size: 1.25rem;
     color: var(--theme-gold-text);
@@ -2282,7 +2306,7 @@
     content: "";
     position: absolute;
     inset: 40% 0 0;
-    background: linear-gradient(to top, rgba(20, 15, 12, 0.66), rgba(20, 15, 12, 0));
+    background: linear-gradient(to top, rgba(23, 25, 27, 0.66), rgba(23, 25, 27, 0));
   }
   /* No photo yet (the owner adds one in Admin → Gallery): an intentional card, not an
      empty frame. Gold hairline inset like the invitation card, the seal set top-right
@@ -2317,10 +2341,10 @@
     color: var(--theme-text);
   }
   .service-tile[data-photo] .service-tile-text {
-    color: #fdfbf8;
+    color: #f8f5ef;
   }
   .service-tile-num {
-    font-family: "Instrument Serif", Georgia, serif;
+    font-family: var(--font-display);
     font-style: italic;
     font-size: 1.1rem;
     opacity: 0.85;
@@ -2423,8 +2447,8 @@
     grid-template-rows: auto minmax(0, 1fr) auto;
     gap: 1rem;
     padding: calc(1rem + env(safe-area-inset-top)) var(--gutter) calc(1rem + env(safe-area-inset-bottom));
-    background: rgba(20, 15, 12, 0.985);
-    color: #f3ece2;
+    background: rgba(23, 25, 27, 0.985);
+    color: #f2ece4;
     animation: heroRise 300ms var(--ease) both;
   }
   .lightbox-bar,
@@ -2440,7 +2464,7 @@
   .lightbox-count {
     font-size: var(--text-small);
     letter-spacing: 0.14em;
-    color: rgba(243, 236, 226, 0.7);
+    color: rgba(242, 236, 228, 0.7);
   }
   .lightbox-btn {
     display: inline-flex;
@@ -2487,10 +2511,10 @@
     letter-spacing: 0.06em;
   }
   .lightbox-book {
-    color: #f3ece2;
+    color: #f2ece4;
     background:
       linear-gradient(currentColor, currentColor) 0 100% / 0% 1px no-repeat,
-      linear-gradient(rgba(243, 236, 226, 0.35), rgba(243, 236, 226, 0.35)) 0 100% / 100% 1px no-repeat;
+      linear-gradient(rgba(242, 236, 228, 0.35), rgba(242, 236, 228, 0.35)) 0 100% / 100% 1px no-repeat;
   }
   /* ---------- Footer: a quiet sign-off ---------- */
   .site-footer {

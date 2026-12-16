@@ -3,8 +3,8 @@
 > Updated by the `handoff` skill. The SessionStart hook prints this file into every session.
 
 ## Current goal
-Quality gates in place (branch `chore/claude-quality-gates`); next, pick the first
-improvement from "Next".
+Build the bold editorial redesign milestone by milestone (see "In progress"). Nothing is
+deployed until Nina runs `/deploy-mr-studio`.
 
 ## Done
 - 2026-11-26 Deployed PRs #1–#7 (main a44c438) with Recipe A in docs/DEPLOY.md
@@ -29,7 +29,17 @@ improvement from "Next".
   CI, docs. 32 unit tests; lint debt scoped per file in `biome.jsonc`.
 
 ## In progress
-- (nothing)
+- Bold editorial redesign of the public site, spec `docs/specs/bold-editorial-redesign.md`
+  (approved by Nina 2026-12-16), branch `design/bold-editorial`, six milestones:
+  1. Tokens, fonts, guidelines: **done** (palette from the hero illustration, Bodoni Moda +
+     Noto Serif Georgian, square corners; admin checked in light and dark).
+  2. Hero, header row, offer line: next.
+  3. Booking list under the hero + restyled booking sheet.
+  4. Services blocks + marquee.
+  5. Gallery + price list.
+  6. Contact/footer, bottom bar, old CSS removal, `make check`.
+  Mockup: https://claude.ai/artifact/Cd6dYytiMRBggT3YUzgBSZ (private canvas).
+  Local admin check needs `ADMIN_PASSWORD` in the environment (in-memory server has no admin otherwise).
 
 ## Blocked (needs the owner / Nina)
 - Gallery photos without the watermark band (the nails panel and gallery show it).

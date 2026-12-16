@@ -39,7 +39,7 @@ export function PolishIcon(props: StudioIconProps) {
         d="M6.9 16c1.7-.9 3.4-.9 5.1 0s3.4.9 5.1 0v3.5c0 .9-.7 1.6-1.6 1.6H8.5c-.9 0-1.6-.7-1.6-1.6Z"
         style={{ ...accentFill, opacity: 0.9 }}
       />
-      <path d="M8.4 17.4v1.9" style={{ stroke: "#FDFBF8", opacity: 0.9 }} />
+      <path d="M8.4 17.4v1.9" style={{ stroke: "#F8F5EF", opacity: 0.9 }} />
     </Frame>
   );
 }

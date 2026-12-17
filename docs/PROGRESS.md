@@ -3,10 +3,19 @@
 > Updated by the `handoff` skill. The SessionStart hook prints this file into every session.
 
 ## Current goal
-Build the bold editorial redesign milestone by milestone (see "In progress"). Nothing is
-deployed until Nina runs `/deploy-mr-studio`.
+None in flight. The bold editorial redesign is live since 2026-12-17; the next work is
+whatever Nina picks from "Open for Nina" or "Next".
 
 ## Done
+- 2026-12-17 Bold editorial redesign of the public site deployed: PR #9 merged (main
+  24c3344), Recipe A in docs/DEPLOY.md; rollback tag `rollback-a44c438` on the droplet (the
+  older `rollback-63b72cb` is still there). Spec `docs/specs/bold-editorial-redesign.md`,
+  six milestones: tokens and fonts; hero with the cut-out figure; numbered booking list and
+  restyled sheet; three service blocks and marquee; gallery and price list; contact block
+  and flat phone bottom bar. Checked live: home 200, `/api/bookings` 401, assets with brotli
+  and immutable caching, HTML `no-cache`, 4 price groups / 28 items, new design at phone and
+  desktop width, the booking sheet opens with the four categories.
+  Mockup: https://claude.ai/artifact/Cd6dYytiMRBggT3YUzgBSZ (private canvas).
 - 2026-11-26 Deployed PRs #1–#7 (main a44c438) with Recipe A in docs/DEPLOY.md
   (image built locally); rollback tag `rollback-63b72cb` on the droplet.
 - 2026-11-26 Home page redesign (mockup D): editorial hero + service panels with starting
@@ -29,39 +38,20 @@ deployed until Nina runs `/deploy-mr-studio`.
   CI, docs. 32 unit tests; lint debt scoped per file in `biome.jsonc`.
 
 ## In progress
-- Bold editorial redesign of the public site, spec `docs/specs/bold-editorial-redesign.md`
-  (approved by Nina 2026-12-16), branch `design/bold-editorial`, six milestones:
-  1. Tokens, fonts, guidelines: **done** (palette from the hero illustration, Bodoni Moda +
-     Noto Serif Georgian, square corners; admin checked in light and dark).
-  2. Hero, header row, offer line: **done** (cut-out figure between the letters; uploaded
-     photo/video in a frame; offer percentage set large; checked 375/1024/1280, KA/EN, light/dark).
-     Not checked: a real video file in the hero frame, and reduced motion in a browser.
-  3. Booking list under the hero + restyled booking sheet: **done** (full test booking on the
-     in-memory server at 375px in Georgian: POST /api/bookings 201, validation messages and
-     confirmation card shown; sheet also opened at 1280px, English, dark). The booking sheet's
-     new look is an override block in `index.css`; the superseded older rules go in step 6.
-  4. Services blocks + marquee: **done** (numerals 5 / 10 / 100 read from the in-memory price
-     menu; phone stacking and desktop columns checked, light and dark, KA and EN; a block
-     scrolls to its price group).
-  5. Gallery + price list: **done** (7 in-memory photos; filter, lightbox next/close, search,
-     empty search message, a price row opens booking with that treatment ticked; 375 and
-     1280px, light and dark).
-  6. Contact/footer, bottom bar, old CSS removal, `make check`: **done** (whole page swept at
-     375 and 1280px, KA and EN, light and dark: no horizontal scroll, no console errors).
-  All six milestones are committed on the branch. Nothing is pushed or deployed.
-  Open for Nina: look at the branch locally (`make dev`), confirm the small labels
-  ("Nail & Laser", "Studio", "1/3", "₾ · from", "Choose a service"), then `/ship` and
-  `/deploy-mr-studio` when happy.
-  Not checked: reduced motion in a browser, a real video in the hero frame, a real phone.
-  Confirmed by Nina 2026-12-17: contact stays without the embedded Google map (the address
+Nothing.
+
+## Open for Nina (after the 2026-12-17 deploy)
+- Labels that went live without her wording: "Nail & Laser", "Studio", "1/3", "₾ · from",
+  "Choose a service" / "აირჩიეთ სერვისი". Confirm or replace.
+- Changed on purpose, say if unwanted: service photos/seals in the services section are
+  gone; the bottom bar has labels only, no icons; the generic Book buttons in the hero and
+  old booking section are replaced by the numbered list, the header Book button and the
+  bottom-bar Book cell.
+- Confirmed by Nina 2026-12-17: contact stays without the embedded Google map (the address
   links to the map).
-  Changed on purpose, say if unwanted: service photos/seals in the services section are gone; the bottom bar has
-  labels only, no icons; the generic Book buttons in the hero and old booking section are
-  replaced by the numbered list, the header Book button and the bottom-bar Book cell.
-  Left as is: the booking sheet's new look is an override block after the older sheet rules
-  in `index.css` (same result on screen; merging the two is a tidy-up, not a fix).
-  Mockup: https://claude.ai/artifact/Cd6dYytiMRBggT3YUzgBSZ (private canvas).
-  Local admin check needs `ADMIN_PASSWORD` in the environment (in-memory server has no admin otherwise).
+- Not checked: a test booking on the live site (it emails the owner; the booking logic did
+  not change and a full test booking passed locally), reduced motion in a browser, a real
+  video in the hero frame, a real phone.
 
 ## Blocked (needs the owner / Nina)
 - Gallery photos without the watermark band (the nails panel and gallery show it).
@@ -79,6 +69,12 @@ deployed until Nina runs `/deploy-mr-studio`.
 3. Tests for the booking flow (server route validation, offer expiry in UTC+4).
 
 ## Found, not fixed
+- Service worker: registration failed in the Claude app's browser pane on the live site
+  ("An unknown error occurred when fetching the script"). `sw.js` itself returns 200 and did
+  not change in the redesign. Not checked in a normal browser.
+- Tidy-ups left from the redesign: the booking sheet's new look is an override block after
+  the older sheet rules in `index.css` (same result on screen); `mapEmbedUrl` in
+  `client/src/lib/studio.ts` is no longer used by the UI but still has a test.
 - Admin: the page CSP (`server/index.ts`) blocks a `blob:` web worker (likely the image
   uploader's), logged on admin load. Pre-existing; check uploads still make thumbnails.
 

@@ -11,15 +11,16 @@ import SpecialOfferBanner from "@/components/SpecialOfferBanner";
 
 export default function Home() {
   return (
-    <div id="home" className="min-h-screen overflow-x-clip md:pb-0 pb-tabbar">
-      <SpecialOfferBanner />
+    <div id="home" className="min-h-screen overflow-x-clip">
       <Header />
       <main>
         <Hero />
+        <SpecialOfferBanner />
+        {/* Booking first: the service list sits directly under the hero */}
+        <BookingSection />
         <Services />
         <Gallery />
         <PriceList />
-        <BookingSection />
       </main>
       <Footer />
       {/* The only floating element on phones */}

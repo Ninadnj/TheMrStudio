@@ -14,6 +14,32 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   zod-validation-error 5.0.0); @google/genai 1.52.0.
 
 ### Changed
+- Bold editorial redesign, step 1 of 6 (`docs/specs/bold-editorial-redesign.md`): the palette
+  is now sampled from the hero illustration (cream `#F2ECE4`, ink `#17191B`, brown `#976F4B`,
+  sand `#DCC7AE`; dark mode is ink with cream type), display type is Bodoni Moda + Noto Serif
+  Georgian (self-hosted; Instrument Serif removed), and the public site has square corners.
+  New tests keep every text pairing at AA contrast, the admin's colour mirrors in step, every
+  font file present, and Georgian upright.
+- Bold editorial redesign, step 2 of 6: the hero is the studio's name in giant letters with
+  the illustrated figure standing between them on one hairline ("M | R" on phones, "THE | MR
+  Studio" from 640px); an owner-uploaded photo or video stands there in a square frame. The
+  header is one row of labels. The offer moved under the hero and sets its percentage large.
+- Bold editorial redesign, step 3 of 6: booking comes first. The four services are a numbered
+  list directly under the hero; a row opens the booking sheet with that service chosen. The
+  sheet keeps every step, field and rule and wears the new look (numbered rows, hairline date
+  and time cells, underlined fields, the confirmation as an ink card). The hero's Book button
+  and the old booking section at the bottom of the page are replaced by this list.
+- Bold editorial redesign, step 4 of 6: services are three blocks (ink, sand, ink) with the
+  starting price as a giant numeral read from the price menu, and a running line of the four
+  service names above them. The service photos and seals in this section are gone.
+- Bold editorial redesign, step 5 of 6: the gallery shows the photos in sharp frames over
+  giant outline numerals (a strip to swipe on phones); the price list is columns of groups
+  with dotted leaders and the price as a numeral. Filter, search, photo viewer and booking
+  from a price row work as before.
+- Bold editorial redesign, step 6 of 6: contact is an ink block with the phone number as the
+  headline and the name as a running line; the phone bottom bar is a flat bar of labels with
+  Book as the ink cell. The embedded Google map is gone (the address opens the map). Style
+  rules and the icon file that nothing uses any more are removed.
 - Home page design (mockup D, chosen by Nina): editorial hero with the name stacked large
   beside the illustration (sharp at its own size); desktop services as three tall photo
   panels with starting prices computed from the price menu.

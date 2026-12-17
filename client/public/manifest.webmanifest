@@ -6,8 +6,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F5F1EB",
-  "theme_color": "#F5F1EB",
+  "background_color": "#F2ECE4",
+  "theme_color": "#F2ECE4",
   "lang": "ka",
   "categories": ["lifestyle", "beauty", "health"],
   "icons": [

@@ -6,7 +6,6 @@ import { createPortal } from "react-dom";
 import { useGalleryImages } from "@/hooks/use-gallery";
 import { hapticTap } from "@/lib/haptics";
 import { useLang } from "@/lib/i18n";
-import { stagger } from "@/lib/reveal";
 import { type BookingCategory, requestBooking } from "@/lib/serviceMenu";
 import { useStudio } from "@/lib/studio";
 import { isVideoUrl } from "@/lib/videoUtils";
@@ -38,112 +37,108 @@ export default function Gallery() {
 
   if (isLoading) return null;
 
+  const two = (n: number) => String(n).padStart(2, "0");
+
   return (
-    <section id="gallery" className="section scroll-mt-20 md:scroll-mt-24" aria-labelledby="gallery-title">
-      <div className="shell">
-        <div className="section-head gallery-head">
-          <div className="grid gap-4">
-            <p className="eyebrow" data-reveal="rise">
-              {t("ნამუშევრები", "Portfolio")}
-            </p>
-            <h2 id="gallery-title" className="display section-title" data-reveal="mask">
-              <span>{t("გალერეა", "Gallery")}</span>
-            </h2>
-          </div>
-
-          {categories.length > 1 && (
-            // biome-ignore lint/a11y/useSemanticElements: role="group" on a div is valid ARIA; a fieldset adds a required legend and default styling
-            <div
-              className="text-tabs"
-              role="group"
-              aria-label={t("კატეგორია", "Category")}
-              data-reveal="rise"
-              style={stagger(2)}
-            >
-              <button
-                type="button"
-                className="text-tab"
-                data-active={category === null}
-                aria-pressed={category === null}
-                onClick={() => setCategory(null)}
-                data-testid="filter-all"
-              >
-                {t("ყველა", "All")}
-              </button>
-              {categories.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  className="text-tab"
-                  data-active={category === cat}
-                  aria-pressed={category === cat}
-                  onClick={() => {
-                    hapticTap();
-                    setCategory(cat);
-                  }}
-                  data-testid={`filter-${cat}`}
-                >
-                  {label(cat)}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {shown.length === 0 ? (
-          <div className="gallery-empty">
-            <p className="lead">
-              {t(
-                "ახალი ნამუშევრები მალე გამოჩნდება. მანამდე გვნახეთ Instagram-ზე.",
-                "New work is on its way. Until then, find us on Instagram.",
-              )}
-            </p>
-            <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
-              {studio.instagram && (
-                <a href={studio.instagram} target="_blank" rel="noopener noreferrer" className="link-line">
-                  Instagram
-                </a>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  hapticTap();
-                  requestBooking();
-                }}
-                className="link-line"
-                data-testid="gallery-empty-booking"
-              >
-                {t("დაჯავშნა", "Book a visit")}
-              </button>
-            </div>
-          </div>
-        ) : (
-          <ul className="gallery-grid">
-            {shown.map((image, index) => (
-              <li key={image.id} style={stagger(index)}>
-                <button
-                  type="button"
-                  className="gallery-tile"
-                  data-reveal="unveil"
-                  onClick={() => {
-                    hapticTap();
-                    setOpen(index);
-                  }}
-                  aria-label={`${label(image.category)} — ${t("სურათის გახსნა", "open photo")} ${index + 1}`}
-                  data-testid={`gallery-image-${image.id}`}
-                >
-                  {isVideoUrl(image.imageUrl) ? (
-                    <video src={image.imageUrl} muted loop playsInline autoPlay aria-hidden />
-                  ) : (
-                    <img src={image.imageUrl} alt={label(image.category)} loading="lazy" decoding="async" />
-                  )}
-                  <span className="gallery-tile-tag">{label(image.category)}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+    <section id="gallery" className="gallery scroll-mt-16" aria-labelledby="gallery-title">
+      <div className="section-bar edge">
+        <h2 id="gallery-title" className="section-big" data-reveal="mask">
+          <span>{t("გალერეა", "Gallery")}</span>
+        </h2>
+        {shown.length > 0 && (
+          <span className="label label-latin" aria-hidden>
+            01 — {two(shown.length)}
+          </span>
         )}
       </div>
+
+      {categories.length > 1 && (
+        // biome-ignore lint/a11y/useSemanticElements: role="group" on a div is valid ARIA; a fieldset adds a required legend and default styling
+        <div className="text-tabs section-tabs edge" role="group" aria-label={t("კატეგორია", "Category")}>
+          <button
+            type="button"
+            className="text-tab"
+            data-active={category === null}
+            aria-pressed={category === null}
+            onClick={() => setCategory(null)}
+            data-testid="filter-all"
+          >
+            {t("ყველა", "All")}
+          </button>
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              className="text-tab"
+              data-active={category === cat}
+              aria-pressed={category === cat}
+              onClick={() => {
+                hapticTap();
+                setCategory(cat);
+              }}
+              data-testid={`filter-${cat}`}
+            >
+              {label(cat)}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {shown.length === 0 ? (
+        <div className="gallery-empty edge">
+          <p className="lead">
+            {t(
+              "ახალი ნამუშევრები მალე გამოჩნდება. მანამდე გვნახეთ Instagram-ზე.",
+              "New work is on its way. Until then, find us on Instagram.",
+            )}
+          </p>
+          <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
+            {studio.instagram && (
+              <a href={studio.instagram} target="_blank" rel="noopener noreferrer" className="link-line">
+                Instagram
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                hapticTap();
+                requestBooking();
+              }}
+              className="link-line"
+              data-testid="gallery-empty-booking"
+            >
+              {t("დაჯავშნა", "Book a visit")}
+            </button>
+          </div>
+        </div>
+      ) : (
+        /* Phones: a strip to swipe. From 900px: a row of frames, every second one set lower. */
+        <ul className="gallery-strip">
+          {shown.map((image, index) => (
+            <li key={image.id}>
+              <button
+                type="button"
+                className="gallery-frame"
+                onClick={() => {
+                  hapticTap();
+                  setOpen(index);
+                }}
+                aria-label={`${label(image.category)} — ${t("სურათის გახსნა", "open photo")} ${index + 1}`}
+                data-testid={`gallery-image-${image.id}`}
+              >
+                <span className="gallery-num" aria-hidden>
+                  {two(index + 1)}
+                </span>
+                {isVideoUrl(image.imageUrl) ? (
+                  <video src={image.imageUrl} muted loop playsInline autoPlay aria-hidden />
+                ) : (
+                  <img src={image.imageUrl} alt={label(image.category)} loading="lazy" decoding="async" />
+                )}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {open !== null && shown[open] && (
         <Lightbox images={shown} index={open} onIndex={setOpen} onClose={() => setOpen(null)} label={label} />

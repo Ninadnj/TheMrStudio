@@ -1,6 +1,5 @@
 import { Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
 
 export default function ThemeSwitch() {
   const [isDark, setIsDark] = useState(false);
@@ -30,15 +29,14 @@ export default function ThemeSwitch() {
   };
 
   return (
-    <Button
-      size="icon"
-      variant="ghost"
+    <button
+      type="button"
       onClick={toggleTheme}
-      className="h-9 w-9 rounded-full border border-[var(--theme-line)] bg-transparent text-[var(--theme-text)] hover:border-[var(--theme-accent)] no-default-hover-elevate no-default-active-elevate"
+      className="theme-switch"
       data-testid="button-theme-toggle"
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
     >
       {isDark ? <Sun className="w-4 h-4" strokeWidth={1.5} /> : <Moon className="w-4 h-4" strokeWidth={1.5} />}
-    </Button>
+    </button>
   );
 }

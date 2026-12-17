@@ -21,7 +21,6 @@ import { type CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { Drawer as DrawerPrimitive } from "vaul";
 import InstallPrompt from "@/components/InstallPrompt";
 import QuietStatus from "@/components/QuietStatus";
-import { BeamIcon, DropIcon, LotusIcon, PolishIcon, type StudioIconProps } from "@/components/StudioIcons";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import Wordmark from "@/components/Wordmark";
@@ -105,22 +104,7 @@ const dayPeriods = [
   { id: "evening", ka: "საღამო", en: "Evening", matches: (min: number) => min >= 17 * 60 },
 ];
 
-type ServiceOption = {
-  value: BookingCategory;
-  labelKa: string;
-  labelEn: string;
-  hint: string;
-  Icon: (props: StudioIconProps) => JSX.Element;
-};
-
-const categoryIcons: Record<BookingCategory, ServiceOption["Icon"]> = {
-  Manicure: PolishIcon,
-  Pedicure: LotusIcon,
-  Epilation: BeamIcon,
-  Cosmetology: DropIcon,
-};
-
-const serviceCategories: ServiceOption[] = bookingCategories.map((c) => ({ ...c, Icon: categoryIcons[c.value] }));
+const serviceCategories = bookingCategories;
 
 /** "Not sure yet" — counts as a treatment choice and is exclusive. */
 const CONSULT_KEY = "consult";
@@ -1017,8 +1001,8 @@ function StepService({
         subtitle={t("შემდეგ მონიშნეთ პროცედურა", "Choose a service, then the treatment")}
       />
 
-      <div className="grid grid-cols-2 gap-2.5">
-        {serviceCategories.map(({ value, labelKa, labelEn, hint, Icon }) => {
+      <div className="booking-category-list">
+        {serviceCategories.map(({ value, labelKa, labelEn }, index) => {
           const isActive = category === value;
           return (
             <button
@@ -1030,17 +1014,10 @@ function StepService({
               data-testid={`category-${value}`}
               aria-pressed={isActive}
             >
-              <span className="studio-seal" aria-hidden>
-                <Icon />
+              <span className="label label-latin booking-category-num" aria-hidden>
+                0{index + 1}
               </span>
-              <span className="min-w-0 w-full">
-                <span className="block text-[14px] font-semibold text-[var(--theme-text)] leading-tight">
-                  {lang === "ka" ? labelKa : labelEn}
-                </span>
-                {lang === "ka" && (
-                  <span className="block text-[11px] text-[var(--theme-muted1)]/80 mt-0.5">{hint}</span>
-                )}
-              </span>
+              <span className="booking-category-name">{lang === "ka" ? labelKa : labelEn}</span>
             </button>
           );
         })}
@@ -1176,15 +1153,13 @@ function TreatmentRow({
         {active && <Check className="h-3 w-3" strokeWidth={3} />}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[14.5px] font-medium text-[var(--theme-text)] leading-snug">{title}</span>
-        {subtitle && (
-          <span className="block text-[11.5px] text-[var(--theme-muted1)]/85 mt-0.5 leading-snug">{subtitle}</span>
-        )}
+        <span className="booking-treatment-title">{title}</span>
+        {subtitle && <span className="booking-treatment-sub">{subtitle}</span>}
       </span>
       {price !== undefined && (
-        <span className="shrink-0 tabular-nums text-[14px] font-semibold text-[var(--theme-text)]">
+        <span className="booking-treatment-price">
           {price}
-          <span className="ml-0.5 text-[11.5px] font-normal text-[var(--theme-muted1)]">₾</span>
+          <small>₾</small>
         </span>
       )}
     </button>
@@ -1656,7 +1631,7 @@ function InvitationCard({
 
   return (
     <div className="invitation" data-testid="booking-confirmation">
-      <article className="invitation-card">
+      <article className="invitation-card ink-block">
         <span className="invitation-line" aria-hidden />
         <Wordmark className="invitation-wordmark" />
 

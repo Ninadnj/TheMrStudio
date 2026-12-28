@@ -1,6 +1,6 @@
+import { VISIT_MINUTES } from "@shared/booking";
 import {
-  chatRequestSchema,
-  insertBookingSchema,
+  bookingRequestSchema,
   insertGalleryImageSchema,
   insertHeroContentSchema,
   insertPriceGroupSchema,
@@ -24,12 +24,12 @@ import path from "path";
 import { z } from "zod";
 import { fromZodError } from "zod-validation-error";
 import { checkAuthHandler, loginHandler, logoutHandler, requireAuth } from "./auth";
+import { reserveVisit, unavailableTimes } from "./availability";
 import {
   sendBookingConfirmationToClient,
   sendBookingRejectionToClient,
   sendNewBookingNotification,
 } from "./email-notifications";
-import { chatWithGemini } from "./gemini-chat";
 import { createCalendarEvent, getGoogleCalendarClient, listCalendars, testCalendarAccess } from "./google-calendar";
 import { storage } from "./storage";
 import { firstValidationMessage } from "./validation";
@@ -101,10 +101,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create a new booking (pending status by default)
   app.post("/api/bookings", async (req, res) => {
     try {
-      // Status, duration and calendar fields are set by the studio, never by the client.
-      const { status, duration, calendarEventId, rejectionReason, ...clientFields } = req.body ?? {};
-      const validatedData = insertBookingSchema.parse(clientFields);
-      const booking = await storage.createBooking(validatedData);
+      const request = bookingRequestSchema.parse(req.body);
+      if (!(await storage.getStaffById(request.staffId))) {
+        return res.status(400).json({ error: "Unknown specialist" });
+      }
+      const reserved = await reserveVisit({ ...request, status: "pending", duration: String(VISIT_MINUTES) });
+      if (!reserved) {
+        return res.status(409).json({ error: "This time is no longer free" });
+      }
+      const { booking, isNew } = reserved;
+      if (!isNew) {
+        return res.status(201).json(booking); // the owner has already been told
+      }
 
       // No calendar event is created here - it happens only on admin approval
 
@@ -134,132 +142,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get available time slots for a specific date
+  // Start times that cannot be booked on a date (taken, too short for a visit, or passed)
   app.get("/api/bookings/availability", async (req, res) => {
     try {
-      const { date, staffId } = req.query;
-
-      if (!date || typeof date !== "string") {
-        return res.status(400).json({ error: "Date parameter is required" });
+      const date = z.iso.date().safeParse(req.query.date);
+      if (!date.success) {
+        return res.status(400).json({ error: "A valid date is required" });
       }
-
-      const bookings = await storage.getBookingsByDate(date);
-      console.log(
-        `[Availability] Date: ${date}, StaffId: ${staffId || "none"}, Total bookings for date: ${bookings.length}`,
-      );
-
-      // Calculate all blocked time slots based on booking duration
-      const bookedTimesSet = new Set<string>();
-
-      // IMPORTANT: Find all staff members who share the same calendar
-      // This handles cases where multiple staff entries (e.g., Manicure/Pedicure) share one calendar
-      let staffIdsWithSameCalendar: string[] = [];
-      if (staffId && typeof staffId === "string") {
-        const selectedStaff = await storage.getStaffById(staffId);
-        if (!selectedStaff) {
-          console.warn(`[Availability] WARNING: No staff found with ID: ${staffId}`);
-          staffIdsWithSameCalendar = [staffId];
-        } else if (selectedStaff?.calendarId) {
-          // Find all staff with the same calendar ID
-          const allStaff = await storage.getAllStaff();
-          staffIdsWithSameCalendar = allStaff.filter((s) => s.calendarId === selectedStaff.calendarId).map((s) => s.id);
-
-          console.log(
-            `[Availability] Staff ${selectedStaff.name} (calendarId: ${selectedStaff.calendarId}) shares calendar with ${staffIdsWithSameCalendar.length} staff member(s)`,
-          );
-        } else {
-          console.warn(`[Availability] Staff ${selectedStaff.name} has NO calendarId configured`);
-          staffIdsWithSameCalendar = [staffId];
-        }
-      }
-
-      // IMPORTANT: Only count PENDING and CONFIRMED bookings from database
-      // This ensures if Google Calendar isn't synced, the local system still works perfectly
-      // (The Set data structure automatically prevents duplicate double-counting if Google Calendar is active)
-      const relevantBookings = bookings.filter((b) => {
-        const isBlocking = b.status === "pending" || b.status === "confirmed";
-        const matchesStaff =
-          staffId && typeof staffId === "string" ? staffIdsWithSameCalendar.includes(b.staffId ?? "") : true;
-        return isBlocking && matchesStaff;
-      });
-
-      console.log(`[Availability] Relevant bookings (pending/confirmed matching staff): ${relevantBookings.length}`);
-      for (const b of relevantBookings) {
-        console.log(
-          `  - Booking ${b.id}: time=${b.time}, duration=${b.duration}, status=${b.status}, staffId=${b.staffId}`,
-        );
-      }
-
-      for (const booking of relevantBookings) {
-        try {
-          const [hours, minutes] = booking.time.split(":").map(Number);
-          const durationMinutes = parseInt(booking.duration);
-
-          // Validate duration is a valid number
-          if (isNaN(durationMinutes) || durationMinutes <= 0) {
-            console.error(`Invalid duration for booking ${booking.id}: ${booking.duration}`);
-            continue;
-          }
-
-          // Calculate which 30-minute slots this booking overlaps
-          const startMinutes = hours * 60 + (minutes || 0);
-          const endMinutes = startMinutes + durationMinutes;
-
-          // Block all 30-minute slots from start to end
-          // Round down to nearest 30-minute slot for start
-          const firstSlotMinutes = Math.floor(startMinutes / 30) * 30;
-          // Round up to include the slot where booking ends
-          const lastSlotMinutes = Math.ceil(endMinutes / 30) * 30;
-
-          for (let slotMinutes = firstSlotMinutes; slotMinutes < lastSlotMinutes; slotMinutes += 30) {
-            const slotHours = Math.floor(slotMinutes / 60);
-            const slotMins = slotMinutes % 60;
-            const slotTime = `${slotHours.toString().padStart(2, "0")}:${slotMins.toString().padStart(2, "0")}`;
-            bookedTimesSet.add(slotTime);
-          }
-        } catch (bookingError) {
-          console.error(`Error processing booking ${booking.id}:`, bookingError);
-        }
-      }
-
-      // Check Google Calendar - only for the selected staff member if provided
-      let calendarIds: string[] = [];
-      try {
-        if (staffId && typeof staffId === "string") {
-          // Only check the selected staff member's calendar
-          const selectedStaff = await storage.getStaffById(staffId);
-          if (selectedStaff?.calendarId) {
-            calendarIds = [selectedStaff.calendarId];
-            console.log(`[Availability] Will check Google Calendar: ${selectedStaff.calendarId}`);
-          } else {
-            console.log(`[Availability] Staff has no calendarId, skipping Google Calendar check`);
-          }
-        } else {
-          // No staff selected - check all calendars (fallback for compatibility)
-          const staff = await storage.getAllStaff();
-          calendarIds = staff.filter((s) => s.calendarId).map((s) => s.calendarId as string);
-          console.log(`[Availability] No staffId provided, checking all ${calendarIds.length} calendars`);
-        }
-
-        if (calendarIds.length > 0) {
-          const { getCalendarBusySlots } = await import("./google-calendar.js");
-          const calendarBusySlots = await getCalendarBusySlots(calendarIds, date);
-
-          // Merge calendar busy slots with database bookings
-          for (const slot of calendarBusySlots) bookedTimesSet.add(slot);
-
-          console.log(`Checked ${calendarIds.length} Google Calendars, found ${calendarBusySlots.size} busy slots`);
-        }
-      } catch (calendarError) {
-        // Log error but don't fail the request - fallback to database bookings only
-        console.error("[Availability] ERROR checking Google Calendar:", calendarError);
-        console.error("[Availability] Calendar IDs attempted:", calendarIds);
-      }
-
-      const bookedTimes = Array.from(bookedTimesSet);
-      console.log(`[Availability] Final blocked times: [${bookedTimes.join(", ")}]`);
-
-      res.json({ bookedTimes });
+      const staffId = typeof req.query.staffId === "string" && req.query.staffId ? req.query.staffId : undefined;
+      res.json({ bookedTimes: await unavailableTimes(date.data, staffId) });
     } catch (error) {
       console.error("Availability endpoint error:", error);
       res.status(500).json({ error: "Failed to fetch availability" });
@@ -551,23 +442,6 @@ ${existingBooking.notes ? `Notes: ${existingBooking.notes}` : ""}
     } catch (error) {
       console.error("Delete booking error:", error);
       res.status(500).json({ error: "Failed to delete booking" });
-    }
-  });
-
-  // Chat with Gemini assistant
-  app.post("/api/chat", async (req, res) => {
-    try {
-      const validatedData = chatRequestSchema.parse(req.body);
-      const response = await chatWithGemini(validatedData.messages, validatedData.language);
-      res.json({ response });
-    } catch (error: any) {
-      if (error.name === "ZodError") {
-        const validationError = fromZodError(error);
-        res.status(400).json({ error: validationError.message });
-      } else {
-        console.error("Chat error:", error);
-        res.status(500).json({ error: "Failed to get chat response" });
-      }
     }
   });
 

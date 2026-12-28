@@ -1,3 +1,4 @@
+import { halfHours, studioTime } from "@shared/booking";
 import { google } from "googleapis";
 
 let calendarClient: ReturnType<typeof google.calendar> | null = null;
@@ -147,66 +148,20 @@ export async function getCalendarBusySlots(calendarIds: string[], date: string):
     const timeMin = new Date(`${date}T00:00:00+04:00`).toISOString();
     const timeMax = new Date(`${date}T23:59:59+04:00`).toISOString();
 
-    const response = await calendar.freebusy.query({
-      requestBody: {
-        timeMin,
-        timeMax,
-        items: calendarIds.map((id) => ({ id })),
-      },
-    });
+    const response = await calendar.freebusy.query(
+      { requestBody: { timeMin, timeMax, items: calendarIds.map((id) => ({ id })) } },
+      { timeout: 5000 }, // a booking waits for this answer
+    );
+
+    // Minutes into this day in Tbilisi. A day off can begin before it and end after it.
+    const minuteOfDay = (iso: string) =>
+      Math.min(24 * 60, Math.max(0, (Date.parse(iso) - studioTime(date, "00:00")) / 60_000));
 
     const busySlots = new Set<string>();
-
-    // Process busy times from all calendars
-    if (response.data.calendars) {
-      for (const [calendarId, calendarData] of Object.entries(response.data.calendars)) {
-        const busyTimes = calendarData.busy || [];
-
-        for (const busyPeriod of busyTimes) {
-          if (busyPeriod.start && busyPeriod.end) {
-            // Convert busy period to hourly slots in Asia/Tbilisi timezone
-            const startTime = new Date(busyPeriod.start);
-            const endTime = new Date(busyPeriod.end);
-
-            // Calculate duration in minutes
-            const durationMs = endTime.getTime() - startTime.getTime();
-            const durationMinutes = Math.floor(durationMs / (60 * 1000));
-
-            // Get start hour and minute in Tbilisi timezone
-            const tbilisiTimeStr = startTime.toLocaleString("en-US", {
-              timeZone: "Asia/Tbilisi",
-              hour: "2-digit",
-              minute: "2-digit",
-              hour12: false,
-            });
-
-            const [startHours, startMinutes] = tbilisiTimeStr.split(":").map(Number);
-
-            // Calculate which 30-minute slots this busy period overlaps
-            const startMinutesFromMidnight = startHours * 60 + startMinutes;
-            const endMinutesFromMidnight = startMinutesFromMidnight + durationMinutes;
-
-            // Block all 30-minute slots from start to end
-            // Round down to nearest 30-minute slot for start
-            const firstSlotMinutes = Math.floor(startMinutesFromMidnight / 30) * 30;
-            // Round up to include the slot where booking ends
-            const lastSlotMinutes = Math.ceil(endMinutesFromMidnight / 30) * 30;
-
-            // Log for debugging
-            const blockedSlots: string[] = [];
-            for (let slotMinutes = firstSlotMinutes; slotMinutes < lastSlotMinutes; slotMinutes += 30) {
-              const slotHours = Math.floor(slotMinutes / 60);
-              const slotMins = slotMinutes % 60;
-              const slotTime = `${slotHours.toString().padStart(2, "0")}:${slotMins.toString().padStart(2, "0")}`;
-              busySlots.add(slotTime);
-              blockedSlots.push(slotTime);
-            }
-
-            console.log(
-              `Calendar busy slot: ${busyPeriod.start} to Tbilisi ${tbilisiTimeStr}; blocking slots: ${blockedSlots.join(", ")}`,
-            );
-          }
-        }
+    for (const { busy } of Object.values(response.data.calendars ?? {})) {
+      for (const { start, end } of busy ?? []) {
+        if (!start || !end) continue;
+        for (const slot of halfHours(minuteOfDay(start), minuteOfDay(end))) busySlots.add(slot);
       }
     }
 

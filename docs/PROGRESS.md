@@ -7,6 +7,22 @@ None in flight. The bold editorial redesign is live since 2026-12-17; the next w
 whatever Nina picks from "Open for Nina" or "Next".
 
 ## Done
+- 2026-12-28 Booking times fixed (branch `fix/booking-free-times`, on top of
+  `chore/remove-unused-chat`; not merged, not deployed; no database change needed). A time is
+  given to one client only (409 for the second), only times where 90 minutes fit are offered,
+  passed times, odd times and unusable contact data are refused, and a day off that began
+  the day before in Google Calendar blocks the day. A client's own retry returns the booking
+  already saved, without a second email to the owner. Rules in `shared/booking.ts`, server side
+  in `server/availability.ts`, tests in `tests/integration/routes.test.ts`.
+- 2026-12-28 Unused AI chat removed (branch `chore/remove-unused-chat`, not merged, not
+  deployed): `POST /api/chat`, `server/gemini-chat.ts`, its schemas, `@google/genai`.
+  `tests/integration/routes.test.ts` checks the address is gone (on live the catch-all
+  answers it with the home page and status 200, not 404). After the deploy the
+  Gemini key on the server has no use any more.
+- 2026-12-28 Booking checked end to end on a local server, and the live free times read with
+  GET requests only. Works: a request reaches the admin, blocks 90 minutes for that
+  specialist (and anyone sharing the same Google Calendar), frees on reject, delete and move; live reads the nail and laser Google
+  Calendars.
 - 2026-12-17 Bold editorial redesign of the public site deployed: PR #9 merged (main
   24c3344), Recipe A in docs/DEPLOY.md; rollback tag `rollback-a44c438` on the droplet (the
   older `rollback-63b72cb` is still there). Spec `docs/specs/bold-editorial-redesign.md`,
@@ -40,7 +56,9 @@ whatever Nina picks from "Open for Nina" or "Next".
 ## In progress
 Nothing.
 
-## Open for Nina (after the 2026-12-17 deploy)
+## Open for Nina
+- Wording of the new message when a time was just taken: "ეს დრო აღარ არის თავისუფალი.
+  გთხოვთ აირჩიოთ სხვა დრო." / "That time is no longer free. Please choose another time."
 - Labels that went live without her wording: "Nail & Laser", "Studio", "1/3", "₾ · from",
   "Choose a service" / "აირჩიეთ სერვისი". Confirm or replace.
 - Changed on purpose, say if unwanted: service photos/seals in the services section are
@@ -62,13 +80,17 @@ Nothing.
 - Address says Vepkhistkaosani 22/24 but the map pin query is 20/22. Which is right?
 
 ## Next (candidates, highest value first)
-1. Security/cost: `POST /api/chat` is public and calls Gemini, but the site no longer uses
-   it, its prompt has a stale address and services, and it calls the experimental
-   model `gemini-2.0-flash-exp`. Remove it (or rate-limit and update it).
+1. Visit length per service instead of 90 minutes for all (`VISIT_MINUTES`), once the owner
+   gives the lengths.
 2. Production image runs Node 20, end-of-life since April 2026: move the Dockerfile to Node 22.
-3. Tests for the booking flow (server route validation, offer expiry in UTC+4).
 
 ## Found, not fixed
+- If Google Calendar cannot be read, `getCalendarBusySlots` returns "nothing busy": times that
+  are busy only there show as free, and only the server log knows.
+- Check with the owner that all three Google Calendars are shared with the service account
+  (`/api/admin/calendar-diagnostic`, opened while logged in to the admin).
+- Admin: moving a request or changing its length does not check for overlaps (the owner
+  decides). Existing double bookings are not cleaned up.
 - Service worker: registration failed in the Claude app's browser pane on the live site
   ("An unknown error occurred when fetching the script"). `sw.js` itself returns 200 and did
   not change in the redesign. Not checked in a normal browser.
@@ -79,4 +101,5 @@ Nothing.
   uploader's), logged on admin load. Pre-existing; check uploads still make thumbnails.
 
 ## Open questions
-- Should the AI chat come back? If yes, it needs evals, a rate limit and a current prompt.
+- How long is a visit per service? Every request counts as 90 minutes today.
+- Is the studio open on 1 and 2 January, and on Sundays? The site offers those days.

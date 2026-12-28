@@ -1,7 +1,7 @@
 # Beauty & Wellness Booking Website
 
 ## Overview
-A modern beauty salon booking website with an elegant, editorial design. The application provides a multi-staff booking system for over 60 services across categories, featuring bilingual Georgian/English pricing. Key capabilities include an expandable services gallery, an integrated booking form, and a Gemini AI-powered chatbot for bilingual customer support. An administrative panel allows for comprehensive management of hero content, services, staff assignments, and site settings. The public-facing website is fully translated into Georgian, focusing on a sophisticated, minimalist aesthetic to build trust and drive booking actions.
+A modern beauty salon booking website with an elegant, editorial design. The application provides a multi-staff booking system for over 60 services across categories, featuring bilingual Georgian/English pricing. Key capabilities include an expandable services gallery and an integrated booking form. An administrative panel allows for comprehensive management of hero content, services, staff assignments, and site settings. The public-facing website is fully translated into Georgian, focusing on a sophisticated, minimalist aesthetic to build trust and drive booking actions.
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
@@ -29,7 +29,6 @@ In short: bold editorial (reference: the Nueno editorial on Awwwards). Giant Bod
 - **Photo Gallery**: Features three categories (Nails, Laser, Cosmetology) with expandable sections and a responsive image grid.
 - **Admin Panel**: Provides secure, PostgreSQL-backed session authentication for comprehensive CRUD operations across all content, staff, bookings, and site settings.
 - **Special Offers Banner**: A promotional banner system for seasonal offers, configurable via the admin panel with custom messages, links, and expiry dates.
-- **AI-Powered Chat Assistant**: A bilingual (Georgian/English) Google Gemini AI chatbot for customer support, service inquiries, and booking assistance.
 - **Persistent Image Storage**: Implemented using Replit App Storage (Google Cloud Storage) with Uppy for image uploads, presigned URLs, and automatic ACL policy management for public access.
 
 ## External Dependencies
@@ -42,5 +41,4 @@ In short: bold editorial (reference: the Nueno editorial on Awwwards). Giant Bod
 - **Utilities**: date-fns, clsx, lucide-react, nanoid.
 - **Development Tools**: tsx, esbuild, @replit/vite-plugin-***.
 - **Fonts**: Self-hosted in `client/public/fonts` — Bodoni Moda, Noto Serif Georgian, Geist, Noto Sans Georgian, BPG Nino Mtavruli.
-- **AI Integration**: @google/genai (Google Gemini AI SDK).
-- **External Services**: Neon Database, Google Gemini AI (requires `GEMINI_API_KEY`), Replit App Storage (Google Cloud Storage), Uppy (@uppy/core, @uppy/react, @uppy/dashboard, @uppy/aws-s3).
+- **External Services**: Neon Database, Replit App Storage (Google Cloud Storage), Uppy (@uppy/core, @uppy/react, @uppy/dashboard, @uppy/aws-s3).

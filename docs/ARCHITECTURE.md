@@ -12,10 +12,11 @@ Express (server/index.ts → routes.ts)        admin (requireAuth, session): boo
    ├─ storage.ts   DatabaseStorage (Drizzle → Postgres/Neon) or in-memory when no DATABASE_URL
    │               ensureContent(): creates + seeds content tables on start-up (no migrations)
    ├─ email-notifications.ts  nodemailer: owner alert on request, client email on Confirm
-   ├─ google-calendar.ts      event created only when the owner approves a booking
-   ├─ uploads                 multer → Cloudinary (CLOUDINARY_URL) or local .local/storage
-   └─ gemini-chat.ts          POST /api/chat; NOT called by the current site (see PROGRESS)
+   ├─ availability.ts         free start times; saves a request only while its time is free
+   ├─ google-calendar.ts      busy times; event created only when the owner approves a booking
+   └─ uploads                 multer → Cloudinary (CLOUDINARY_URL) or local .local/storage
 shared/schema.ts  tables + zod insert schemas, used by both client forms and server routes
+shared/booking.ts booking rules (start times, 90-minute visit), same for sheet and server
 ```
 
 ## Modules
@@ -42,4 +43,4 @@ shared/schema.ts  tables + zod insert schemas, used by both client forms and ser
 | No lint errors anywhere; exceptions are explicit | `biome ci` in `make lint`; `biome-ignore` lines carry their reason |
 
 ## External services (env vars in `.env.example`)
-Postgres (Neon) · Gmail SMTP · Google Calendar (service account) · Cloudinary · Gemini (unused).
+Postgres (Neon) · Gmail SMTP · Google Calendar (service account) · Cloudinary.

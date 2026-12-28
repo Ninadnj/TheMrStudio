@@ -7,6 +7,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 - Quality gates: Biome, Vitest (32 tests), Makefile, Claude Code hooks/skills/subagents, CI.
 
+### Removed
+- The unused AI chat: public `POST /api/chat`, `server/gemini-chat.ts`, its schemas and the
+  `@google/genai` package. The site no longer called it.
+
 ### Security
 - Production dependencies: 20 known vulnerabilities (1 critical, 11 high) → 0
   (`npm audit --omit=dev`). Non-breaking fixes; express 4.22.3; drizzle-orm 0.45.4;

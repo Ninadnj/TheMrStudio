@@ -1,5 +1,4 @@
 import {
-  chatRequestSchema,
   insertBookingSchema,
   insertGalleryImageSchema,
   insertHeroContentSchema,
@@ -29,7 +28,6 @@ import {
   sendBookingRejectionToClient,
   sendNewBookingNotification,
 } from "./email-notifications";
-import { chatWithGemini } from "./gemini-chat";
 import { createCalendarEvent, getGoogleCalendarClient, listCalendars, testCalendarAccess } from "./google-calendar";
 import { storage } from "./storage";
 import { firstValidationMessage } from "./validation";
@@ -551,23 +549,6 @@ ${existingBooking.notes ? `Notes: ${existingBooking.notes}` : ""}
     } catch (error) {
       console.error("Delete booking error:", error);
       res.status(500).json({ error: "Failed to delete booking" });
-    }
-  });
-
-  // Chat with Gemini assistant
-  app.post("/api/chat", async (req, res) => {
-    try {
-      const validatedData = chatRequestSchema.parse(req.body);
-      const response = await chatWithGemini(validatedData.messages, validatedData.language);
-      res.json({ response });
-    } catch (error: any) {
-      if (error.name === "ZodError") {
-        const validationError = fromZodError(error);
-        res.status(400).json({ error: validationError.message });
-      } else {
-        console.error("Chat error:", error);
-        res.status(500).json({ error: "Failed to get chat response" });
-      }
     }
   });
 

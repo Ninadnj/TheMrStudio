@@ -7,6 +7,15 @@ None in flight. The bold editorial redesign is live since 2026-12-17; the next w
 whatever Nina picks from "Open for Nina" or "Next".
 
 ## Done
+- 2026-12-28 Unused AI chat removed (branch `chore/remove-unused-chat`, not merged, not
+  deployed): `POST /api/chat`, `server/gemini-chat.ts`, its schemas, `@google/genai`.
+  `tests/integration/routes.test.ts` checks the address is gone (on live the catch-all
+  answers it with the home page and status 200, not 404). After the deploy the
+  Gemini key on the server has no use any more.
+- 2026-12-28 Booking checked end to end on a local server, and the live free times read with
+  GET requests only. Works: a request reaches the admin, blocks 90 minutes for that
+  specialist (and anyone sharing the same Google Calendar), frees on reject, delete and move; live reads the nail and laser Google
+  Calendars. Gaps are under "Found, not fixed".
 - 2026-12-17 Bold editorial redesign of the public site deployed: PR #9 merged (main
   24c3344), Recipe A in docs/DEPLOY.md; rollback tag `rollback-a44c438` on the droplet (the
   older `rollback-63b72cb` is still there). Spec `docs/specs/bold-editorial-redesign.md`,
@@ -62,13 +71,23 @@ Nothing.
 - Address says Vepkhistkaosani 22/24 but the map pin query is 20/22. Which is right?
 
 ## Next (candidates, highest value first)
-1. Security/cost: `POST /api/chat` is public and calls Gemini, but the site no longer uses
-   it, its prompt has a stale address and services, and it calls the experimental
-   model `gemini-2.0-flash-exp`. Remove it (or rate-limit and update it).
+1. Booking gaps 1 to 3 under "Found, not fixed" (needs Nina's choice of visit lengths).
 2. Production image runs Node 20, end-of-life since April 2026: move the Dockerfile to Node 22.
 3. Tests for the booking flow (server route validation, offer expiry in UTC+4).
 
 ## Found, not fixed
+- Booking, found 2026-12-28 (1 to 3 proved on a local server, 4 read in the code):
+  1. `POST /api/bookings` never checks that the time is still free: the same slot can be
+     booked twice, also by two clients at the same moment.
+  2. A free slot only means its own half hour is free, but a request blocks 90 minutes: with
+     12:00 taken, 11:00 and 11:30 are still offered and overlap it.
+  3. The server accepts past dates, any time ("03:00", "banana") and any email text. The
+     booking sheet itself does not offer these.
+  4. If Google Calendar cannot be read, `getCalendarBusySlots` returns "nothing busy": the
+     site shows the times as free and only the server log knows. Per-calendar errors in the
+     freebusy answer are not even logged.
+  5. Check with the owner that all three Google Calendars are shared with the service
+     account (`/api/admin/calendar-diagnostic`, opened while logged in to the admin).
 - Service worker: registration failed in the Claude app's browser pane on the live site
   ("An unknown error occurred when fetching the script"). `sw.js` itself returns 200 and did
   not change in the redesign. Not checked in a normal browser.
@@ -79,4 +98,5 @@ Nothing.
   uploader's), logged on admin load. Pre-existing; check uploads still make thumbnails.
 
 ## Open questions
-- Should the AI chat come back? If yes, it needs evals, a rate limit and a current prompt.
+- How long is a visit per service? Every request counts as 90 minutes today.
+- Is the studio open on 1 and 2 January, and on Sundays? The site offers those days.

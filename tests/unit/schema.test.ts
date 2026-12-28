@@ -1,6 +1,6 @@
 // Validation the owner sees in the admin (Georgian messages) and the API relies on.
 
-import { chatRequestSchema, insertBookingSchema, insertPriceGroupSchema, insertPriceItemSchema } from "@shared/schema";
+import { insertBookingSchema, insertPriceGroupSchema, insertPriceItemSchema } from "@shared/schema";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { firstValidationMessage } from "../../server/validation";
@@ -71,13 +71,6 @@ describe("booking request", () => {
   it("requires the customer's name", () => {
     const { fullName: _omit, ...rest } = booking;
     expect(insertBookingSchema.safeParse(rest).success).toBe(false);
-  });
-});
-
-describe("chat request", () => {
-  it("defaults the language to Georgian and needs at least one message", () => {
-    expect(chatRequestSchema.parse({ messages: [{ role: "user", content: "hi" }] }).language).toBe("ka");
-    expect(chatRequestSchema.safeParse({ messages: [] }).success).toBe(false);
   });
 });
 

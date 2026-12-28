@@ -3,22 +3,26 @@
 > Updated by the `handoff` skill. The SessionStart hook prints this file into every session.
 
 ## Current goal
-None in flight. The bold editorial redesign is live since 2026-12-17; the next work is
+None in flight. The booking fix is live since 2026-12-28; the next work is
 whatever Nina picks from "Open for Nina" or "Next".
 
 ## Done
-- 2026-12-28 Booking times fixed (branch `fix/booking-free-times`, on top of
-  `chore/remove-unused-chat`; not merged, not deployed; no database change needed). A time is
+- 2026-12-28 Booking fix and chat removal deployed: PR #11 merged (main 512be1f), Recipe A in
+  docs/DEPLOY.md; rollback tag `rollback-24c3344` on the droplet (`rollback-a44c438` and
+  `rollback-63b72cb` are still there). Checked live with reads only: home and admin login 200,
+  `/api/bookings` 401, assets with brotli and immutable caching, an impossible date gets 400,
+  free times follow the nail and laser calendars, the booking sheet opens on a phone width.
+  No test booking on live (it emails the owner).
+- 2026-12-28 Booking times fixed (no database change). A time is
   given to one client only (409 for the second), only times where 90 minutes fit are offered,
   passed times, odd times and unusable contact data are refused, and a day off that began
   the day before in Google Calendar blocks the day. A client's own retry returns the booking
   already saved, without a second email to the owner. Rules in `shared/booking.ts`, server side
   in `server/availability.ts`, tests in `tests/integration/routes.test.ts`.
-- 2026-12-28 Unused AI chat removed (branch `chore/remove-unused-chat`, not merged, not
-  deployed): `POST /api/chat`, `server/gemini-chat.ts`, its schemas, `@google/genai`.
+- 2026-12-28 Unused AI chat removed: `POST /api/chat`, `server/gemini-chat.ts`, its schemas, `@google/genai`.
   `tests/integration/routes.test.ts` checks the address is gone (on live the catch-all
-  answers it with the home page and status 200, not 404). After the deploy the
-  Gemini key on the server has no use any more.
+  answers it with the home page and status 200, not 404). The Gemini key on the
+  server has no use any more; Nina can delete it.
 - 2026-12-28 Booking checked end to end on a local server, and the live free times read with
   GET requests only. Works: a request reaches the admin, blocks 90 minutes for that
   specialist (and anyone sharing the same Google Calendar), frees on reject, delete and move; live reads the nail and laser Google
@@ -91,6 +95,8 @@ Nothing.
   (`/api/admin/calendar-diagnostic`, opened while logged in to the admin).
 - Admin: moving a request or changing its length does not check for overlaps (the owner
   decides). Existing double bookings are not cleaned up.
+- The booking sheet uses the phone's clock to hide passed times. A client abroad can open on
+  today with "fully booked" after closing time in Tbilisi; the server still refuses correctly.
 - Service worker: registration failed in the Claude app's browser pane on the live site
   ("An unknown error occurred when fetching the script"). `sw.js` itself returns 200 and did
   not change in the redesign. Not checked in a normal browser.

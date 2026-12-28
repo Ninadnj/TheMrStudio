@@ -1,3 +1,4 @@
+import { bookingTimes, EMAIL_RE, hasPhoneDigits, minutesOf, NAME_MIN_LENGTH, NOTICE_MINUTES } from "@shared/booking";
 import type { Staff } from "@shared/schema";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { addDays, format, isBefore, isSameDay, isToday, setHours, setMinutes, startOfToday } from "date-fns";
@@ -77,27 +78,6 @@ const aftercareByCategory: Record<string, Aftercare> = {
   },
 };
 
-const timeSlots = [
-  "10:00",
-  "10:30",
-  "11:00",
-  "11:30",
-  "12:00",
-  "12:30",
-  "13:00",
-  "13:30",
-  "14:00",
-  "14:30",
-  "15:00",
-  "15:30",
-  "16:00",
-  "16:30",
-  "17:00",
-  "17:30",
-  "18:00",
-  "18:30",
-];
-
 const dayPeriods = [
   { id: "morning", ka: "დილა", en: "Morning", matches: (min: number) => min < 12 * 60 },
   { id: "afternoon", ka: "შუადღე", en: "Afternoon", matches: (min: number) => min >= 12 * 60 && min < 17 * 60 },
@@ -130,23 +110,20 @@ const contactFieldIds: Record<ContactField, string> = {
   email: "booking-email",
 };
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const PHONE_MIN_DIGITS = 9;
-
 function validateContact(c: Contact): Partial<Record<ContactField, true>> {
   const errors: Partial<Record<ContactField, true>> = {};
-  if (c.fullName.trim().length < 2) errors.fullName = true;
-  if (c.phone.replace(/\D/g, "").length < PHONE_MIN_DIGITS) errors.phone = true;
+  if (c.fullName.trim().length < NAME_MIN_LENGTH) errors.fullName = true;
+  if (!hasPhoneDigits(c.phone)) errors.phone = true;
   if (!EMAIL_RE.test(c.email.trim())) errors.email = true;
   return errors;
 }
 
-/** Slots inside the next hour can't be booked any more. */
+/** Slots inside the notice time can't be booked any more. */
 function isSlotPast(day: Date, time: string) {
   if (!isToday(day)) return false;
   const [h, m] = time.split(":").map(Number);
   const slot = setMinutes(setHours(new Date(day), h), m);
-  return !isBefore(new Date(Date.now() + 60 * 60 * 1000), slot);
+  return !isBefore(new Date(Date.now() + NOTICE_MINUTES * 60_000), slot);
 }
 
 /** Bring a form field to the middle of the sheet: clear of the sticky footer and the phone keyboard. */
@@ -157,12 +134,7 @@ function revealField(el: Element | null) {
 
 function firstBookableDate() {
   const today = startOfToday();
-  return timeSlots.some((slot) => !isSlotPast(today, slot)) ? today : addDays(today, 1);
-}
-
-function slotMinutes(time: string) {
-  const [h, m] = time.split(":").map(Number);
-  return h * 60 + m;
+  return bookingTimes.some((slot) => !isSlotPast(today, slot)) ? today : addDays(today, 1);
 }
 
 function readSavedUser(): Partial<Contact> {
@@ -254,7 +226,7 @@ function useBookingFlow() {
 
   const slots = useMemo(() => {
     const booked = new Set(availabilityData?.bookedTimes ?? []);
-    return timeSlots
+    return bookingTimes
       .filter((slot) => !isSlotPast(date, slot))
       .map((slot) => ({ time: slot, booked: booked.has(slot) }));
   }, [availabilityData, date]);
@@ -379,6 +351,19 @@ function useBookingFlow() {
     setStep(1);
   };
 
+  /** Someone else took the time (or it passed) while the client was typing: back to step 2, details kept. */
+  const chooseAnotherTime = () => {
+    hapticWarning();
+    setTime("");
+    goTo(2);
+    queryClient.invalidateQueries({ queryKey: ["/api/bookings/availability"] });
+    toast({
+      title: t("ეს დრო აღარ არის თავისუფალი", "That time is no longer free"),
+      description: t("გთხოვთ აირჩიოთ სხვა დრო.", "Please choose another time."),
+      variant: "destructive",
+    });
+  };
+
   const createBookingMutation = useMutation({
     mutationFn: async (bookingData: Record<string, unknown>) => apiRequest("POST", "/api/bookings", bookingData),
     onSuccess: async (booking: { id?: string }) => {
@@ -409,7 +394,11 @@ function useBookingFlow() {
 
       await queryClient.invalidateQueries({ queryKey: ["/api/bookings/availability"] });
     },
-    onError: () => {
+    onError: (error: Error) => {
+      if (error.message.startsWith("409")) {
+        chooseAnotherTime();
+        return;
+      }
       hapticWarning();
       toast({
         title: t("დაჯავშნა ვერ მოხერხდა", "Booking failed"),
@@ -423,6 +412,10 @@ function useBookingFlow() {
   });
 
   const submit = () => {
+    if (!time) {
+      chooseAnotherTime();
+      return;
+    }
     setSubmitAttempted(true);
     const firstInvalid = (["fullName", "phone", "email"] as ContactField[]).find((f) => errors[f]);
     if (firstInvalid) {
@@ -1209,7 +1202,7 @@ function StepTime({
   }, [date]);
 
   const periods = dayPeriods
-    .map((period) => ({ ...period, slots: slots.filter((s) => period.matches(slotMinutes(s.time))) }))
+    .map((period) => ({ ...period, slots: slots.filter((s) => period.matches(minutesOf(s.time))) }))
     .filter((period) => period.slots.length > 0);
   const allBooked = slots.length > 0 && slots.every((s) => s.booked);
 

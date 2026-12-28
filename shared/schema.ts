@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { boolean, date, integer, pgTable, text, varchar } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { bookingTimes, EMAIL_RE, hasPhoneDigits, NAME_MIN_LENGTH } from "./booking";
 
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -55,6 +56,19 @@ export const insertBookingSchema = createInsertSchema(bookings, {
 }).omit({
   id: true,
 });
+
+/** What a client may send. Status, length and calendar fields are set by the studio, never by the client. */
+export const bookingRequestSchema = insertBookingSchema
+  .omit({ duration: true, status: true, rejectionReason: true, calendarEventId: true })
+  .extend({
+    fullName: z.string().trim().min(NAME_MIN_LENGTH),
+    email: z.string().trim().regex(EMAIL_RE),
+    phone: z.string().trim().refine(hasPhoneDigits),
+    service: z.string().trim().min(1),
+    staffId: z.string().min(1),
+    date: z.iso.date(),
+    time: z.enum(bookingTimes),
+  });
 
 export type InsertBooking = z.infer<typeof insertBookingSchema>;
 export type Booking = typeof bookings.$inferSelect;
